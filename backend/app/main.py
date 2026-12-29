@@ -8,7 +8,7 @@ from .config import Settings
 from .db import Base, make_engine
 from .middleware import BodyLimitMiddleware
 from .ratelimit import RateLimiter
-from .routers import accounts
+from .routers import accounts, works
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -31,6 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(accounts.router)
+    app.include_router(works.router)
     app.add_middleware(BodyLimitMiddleware, max_pdf_bytes=settings.max_pdf_bytes)
     return app
 
