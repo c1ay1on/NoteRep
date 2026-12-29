@@ -1,7 +1,7 @@
-INKMATE SHARED CONTRACT (all agents must follow this exactly)
+NoteRep SHARED CONTRACT (all agents must follow this exactly)
 
 PRODUCT
-InkMate is an Android app for dyslexic children aged 6 to 12. The child writes with a FINGER on the phone screen, on primary-school ruled lines. The app:
+NoteRep is an Android app for dyslexic children aged 6 to 12. The child writes with a FINGER on the phone screen, on primary-school ruled lines. The app:
 1. recognises the handwriting,
 2. works out what the child meant to write (fixing reversals, phonetic spellings, words split across lines, run-together words, missing letters),
 3. asks the child to confirm, reading it aloud,
@@ -11,7 +11,7 @@ InkMate is an Android app for dyslexic children aged 6 to 12. The child writes w
 English first. Offline first. No diagnosis claims anywhere: we report observations only.
 
 REPO LAYOUT (monorepo)
-inkmate/
+NoteRep/
   docs/CONTRACT.md            this file
   android/                    Gradle multi-module project (Kotlin 2.x, JDK 17)
     settings.gradle.kts       includes :app, :core-model, :engine, :layout, :pdf
@@ -35,7 +35,7 @@ COORDINATE SYSTEM FOR GLYPHS ("glyph units")
 - x starts at 0 at the left edge of the glyph's ink. The advance width is the ink width.
 - All glyph strokes are stored in glyph units.
 
-CORE-MODEL (package com.inkmate.model, file android/core-model/src/main/kotlin/com/inkmate/model/Model.kt)
+CORE-MODEL (package com.NoteRep.model, file android/core-model/src/main/kotlin/com/NoteRep/model/Model.kt)
 Use kotlinx.serialization (@Serializable) on every class.
 
 data class InkPoint(val x: Float, val y: Float, val t: Long)
@@ -87,7 +87,7 @@ enum class Audience { CHILD, PARENT, TEACHER }
 data class WorkMeta(val workId: String, val childName: String, val dateIso: String, val title: String)
 data class PatternSummary(val counts: Map<EditType, Int>, val lowConfidenceWords: List<String>, val wordCount: Int)
 
-PDF API (module :pdf, package com.inkmate.pdf), implemented by Agent 3, called by the app:
+PDF API (module :pdf, package com.NoteRep.pdf), implemented by Agent 3, called by the app:
 object InkPdf {
   fun renderCleanPage(pages: List<LaidOutPage>, spec: PageSpec, meta: WorkMeta, out: java.io.OutputStream)
   fun renderTranscript(correction: Correction, meta: WorkMeta, audience: Audience, originalInk: List<Stroke>?, inkBounds: Box?, summary: PatternSummary?, out: java.io.OutputStream)
