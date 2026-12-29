@@ -40,7 +40,7 @@ fun ResultScreen(vm: AppViewModel) {
             BigButton("Open my page", { context.openPdf(File(result.work.cleanPath)) }, Modifier.fillMaxWidth())
             BigButton("Share my page", { context.sharePdf(File(result.work.cleanPath)) }, Modifier.fillMaxWidth(), outlined = true)
         }
-        BigButton("Write some more", { vm.replace(Screen.Pad) }, Modifier.fillMaxWidth(), outlined = true)
+        BigButton("Write some more", vm::back, Modifier.fillMaxWidth(), outlined = true)
         BigButton("My work", { vm.replace(Screen.Library) }, Modifier.fillMaxWidth(), outlined = true)
     }
 }
