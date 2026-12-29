@@ -7,7 +7,7 @@ Needs:  pip install wordfreq==3.1.1
 
 Usage:  python3 -I build_data.py --sources DIR --out ../src/main/resources/noterep
 """
-import argparse, collections, glob, os, re, struct
+import argparse, collections, glob, itertools, os, re, struct
 from wordfreq import top_n_list, zipf_frequency
 
 VOCAB_SIZE = 60_000
@@ -54,6 +54,23 @@ def sentences(path):
         words = [w.strip("'") for w in WORD_RE.findall(part.lower())]
         if words:
             yield words
+
+
+def templates(path):
+    """Expands tools/child_templates.txt into (words, count) pairs."""
+    slots = {}
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("slot "):
+            _, name, *values = line.split()
+            slots["{" + name + "}"] = values
+            continue
+        count, phrase = line.split("\t")
+        choices = [slots.get(w, [w]) for w in phrase.split()]
+        for words in itertools.product(*choices):
+            yield list(words), int(count)
 
 
 def main():
@@ -128,6 +145,12 @@ def main():
         for p, w in zip(chain, chain[1:]):
             if p in ids and w in ids:
                 pairs[ids[p]][ids[w]] += 1
+
+    # Phrases are counted inside the sentence only: they say nothing about how sentences start or end.
+    for words, count in templates(os.path.join(here, "child_templates.txt")):
+        for p, w in zip(words, words[1:]):
+            if p in ids and w in ids:
+                pairs[ids[p]][ids[w]] += count
 
     kept = 0
     with open(os.path.join(a.out, "bigrams.bin"), "wb") as f:

@@ -1,0 +1,18 @@
+# Present-day phrases the old story books rarely contain. build_data.py expands each {slot} and adds
+# the phrase to the word-pair counts <count> times. Keep these generic: never copy test sentences here.
+# count<TAB>phrase
+slot det     my his her your our
+slot family  mum mom dad mummy daddy brother sister grandma grandpa uncle aunt cousin friend teacher
+slot pet     dog cat puppy kitten rabbit hamster parrot
+slot thing   bike ball bag book toy house room birthday school homework lunch family class
+12	{det} {family}
+4	{det} {pet}
+4	{det} {thing}
+3	{family} and i
+3	{det} new {thing}
+40	at school
+30	to school
+10	at home
+10	a lot of
+8	best friend
+8	best friends
