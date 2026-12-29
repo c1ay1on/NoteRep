@@ -161,7 +161,7 @@ internal class TranscriptComposer(private val measurer: TextMeasurer) {
             section(flow, "Letters filled in for the clean page")
             flow.paragraph(
                 "There was no handwritten sample for these yet: " +
-                    syntheticChars.sorted().joinToString("  "),
+                    syntheticChars.sorted().joinToString(", "),
                 body, 19f,
             )
         }
