@@ -8,7 +8,7 @@ from .config import Settings
 from .db import Base, make_engine
 from .middleware import BodyLimitMiddleware
 from .ratelimit import RateLimiter
-from .routers import accounts, works
+from .routers import accounts, intent, works
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -25,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
     app.state.limiter = RateLimiter()
+    app.state.groq_transport = None  # tests replace this with a mock
 
     @app.get("/health")
     def health():
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(accounts.router)
     app.include_router(works.router)
+    app.include_router(intent.router)
     app.add_middleware(BodyLimitMiddleware, max_pdf_bytes=settings.max_pdf_bytes)
     return app
 
