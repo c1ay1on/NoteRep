@@ -1,9 +1,14 @@
 """Application factory. Run with: uvicorn app.main:app"""
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import sessionmaker
+from starlette.middleware.sessions import SessionMiddleware
 
+from . import dashboard
 from .config import Settings
 from .db import Base, make_engine
 from .middleware import BodyLimitMiddleware
@@ -34,6 +39,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(accounts.router)
     app.include_router(works.router)
     app.include_router(intent.router)
+    app.include_router(dashboard.router)
+    app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+
+    @app.exception_handler(dashboard.LoginNeeded)
+    def login_needed(_request, _error):
+        return RedirectResponse("/teacher", status_code=303)
+
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.secret_key,
+        session_cookie="noterep_teacher",
+        max_age=12 * 60 * 60,
+        same_site="lax",
+        https_only=settings.cookie_secure,
+    )
     app.add_middleware(BodyLimitMiddleware, max_pdf_bytes=settings.max_pdf_bytes)
     return app
 

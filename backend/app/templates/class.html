@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My class{% endblock %}
+{% block main %}
+{% for entry in classes %}
+<h1>{{ entry.school_class.name }}</h1>
+<section class="card code-card">
+  <p>Class code</p>
+  <p class="code">{{ entry.school_class.code }}</p>
+  <button type="button" data-copy="{{ entry.school_class.code }}">Copy code</button>
+  <p class="muted">Children type this in the app. You use it with your PIN to log in.</p>
+</section>
+<ul class="list">
+  {% for row in entry.children %}
+  <li>
+    <a class="card row" href="/teacher/children/{{ row.child.id }}">
+      <strong>{{ row.child.first_name }}</strong>
+      <span class="muted">
+        {{ row.work_count }} work{{ "" if row.work_count == 1 else "s" }}
+        · {% if row.last %}last {{ row.last.day }} {{ row.last.strftime("%b %Y") }}{% else %}no activity yet{% endif %}
+      </span>
+    </a>
+  </li>
+  {% else %}
+  <li class="muted">No children have joined yet. Share the class code.</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>You have no class yet.</p>
+{% endfor %}
+{% endblock %}
