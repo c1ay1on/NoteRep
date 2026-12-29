@@ -49,10 +49,9 @@ class HandwritingLayouter : PageLayouter {
             val baseline = baselines[line % perPage]
             var cursor = 0f
             for (glyph in word.glyphs) {
-                val originX = cursor + PEN_WIDTH_PT / 2
                 val strokes = glyph.shape.strokes.map { stroke ->
                     val points = stroke.map {
-                        Pair(x + (originX + it.x * xh * scale) * squeeze, baseline + it.y * xh * scale)
+                        Pair(x + PEN_WIDTH_PT / 2 + (cursor + it.x * xh * scale) * squeeze, baseline + it.y * xh * scale)
                     }
                     PlacedStroke(densify(points))
                 }
@@ -92,12 +91,12 @@ class HandwritingLayouter : PageLayouter {
                         if (scale < MIN_LEGIBLE_SCALE) {
                             // Absurdly long (hundreds of characters): compress, never break.
                             scale = MIN_LEGIBLE_SCALE
-                            squeeze = (full - PEN_WIDTH_PT) / (slope * scale + fixed)
+                            squeeze = (full - PEN_WIDTH_PT) / (slope * scale + fixed - PEN_WIDTH_PT)
                         }
                     }
                 }
                 place(word, scale, squeeze)
-                x += (slope * scale + fixed) * squeeze
+                x += if (squeeze < 1f) full else slope * scale + fixed
                 previous = raw
             }
         }
