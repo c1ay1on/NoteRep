@@ -1,0 +1,33 @@
+:root { color-scheme: light; --ink: #191919; --muted: #666; --line: #e3e3e3; --accent: #1d5fb0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Lexend, system-ui, sans-serif; line-height: 1.5; color: var(--ink); background: #f7f7f5; }
+header, main, footer { max-width: 44rem; margin: 0 auto; padding: 0 16px; }
+header { display: flex; justify-content: space-between; align-items: center; min-height: 56px; }
+footer { color: var(--muted); font-size: .85rem; padding-top: 24px; padding-bottom: 24px; }
+a { color: var(--accent); }
+.brand { font-weight: 600; text-decoration: none; font-size: 1.2rem; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+.card { display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.muted { color: var(--muted); font-weight: 400; font-size: .9rem; }
+.error { color: #a4161a; }
+label { display: block; margin-bottom: 12px; }
+input { display: block; width: 100%; font: inherit; padding: 10px; margin-top: 4px; border: 1px solid #bbb; border-radius: 8px; }
+button, .button { display: inline-block; font: inherit; min-height: 44px; padding: 9px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; cursor: pointer; }
+.button, button.quiet { background: #fff; color: var(--accent); }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.code-card { text-align: center; }
+.code { font-size: clamp(2.5rem, 13vw, 4.5rem); font-weight: 600; letter-spacing: .12em; margin: 0 0 8px; user-select: all; }
+.list { list-style: none; padding: 0; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; text-decoration: none; color: var(--ink); }
+.comment { border-left: 3px solid var(--line); padding-left: 10px; white-space: pre-line; overflow-wrap: anywhere; }
+.inline { display: flex; gap: 8px; }
+.inline input { margin: 0; flex: 1; min-width: 0; }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 16px; }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: .9rem; }
+.plot { position: relative; height: 120px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .85rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; }
