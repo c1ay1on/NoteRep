@@ -157,7 +157,9 @@ class RuleIntentEngine(private val options: EngineOptions = EngineOptions()) : I
                 else -> if (changed) {
                     types.addAll(ChannelModel.compare(edge.observed.lowercase(), w.text).edits)
                     // Writing a whole word backwards is one reversal, not several letter slips.
-                    if (w.text.length > 1 && w.text.reversed() == edge.observed.lowercase()) {
+                    // ("taht" is also "that" backwards, but there one swap of neighbours explains it better.)
+                    val oneSwap = types == setOf(EditType.LETTER_ORDER) && w.text.length > 3
+                    if (w.text.length > 1 && w.text.reversed() == edge.observed.lowercase() && !oneSwap) {
                         types.clear()
                         types.add(EditType.REVERSAL)
                     }
