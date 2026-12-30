@@ -3,7 +3,19 @@ package com.NoteRep.engine
 import com.NoteRep.model.EditType
 
 /** A word the child might have meant, with the channel cost of having written the observed form instead. */
-internal data class Candidate(val word: String, val id: Int, val cost: Double)
+/**
+ * [penalty] is the extra cost of saying a correctly spelt word was a mistake. [mirrorOnly] marks a pure
+ * mirror-letter swap, which becomes more believable when the child reversed letters elsewhere.
+ */
+internal data class Candidate(
+    val word: String,
+    val id: Int,
+    val cost: Double,
+    val penalty: Double = 0.0,
+    val mirrorOnly: Boolean = false,
+) {
+    fun total(reversalSeen: Boolean) = cost + if (reversalSeen && mirrorOnly) penalty * 0.1 else penalty
+}
 
 internal class CandidateGenerator(private val lexicon: Lexicon) {
     private val symSpell = SymSpell(lexicon)
@@ -71,16 +83,21 @@ internal class CandidateGenerator(private val lexicon: Lexicon) {
             val wholeReversal = id == backwardsId
             if (wholeReversal) cost = minOf(cost, WHOLE_REVERSAL)
             if (cost > maxCost) continue
+            val onlyReversal = result.edits == setOf(EditType.REVERSAL) && word in mirrored
             if (restrict) {
-                val onlyReversal = result.edits == setOf(EditType.REVERSAL) && word in mirrored
                 val silentE = word == observed + "e"
                 if (!(onlyReversal || wholeReversal || silentE || id == usual)) continue
             }
             // Do not turn a child's slip into somebody's name.
             if (lexicon.isProperOnly(id) && !capitalised) cost += 2.0
-            out.add(Candidate(word, id, cost + realWordPenalty))
+            // Real word to real word: being the commoner word is not by itself evidence of a mistake.
+            var penalty = if (wholeReversal) realWordPenalty * WHOLE_REVERSAL_PENALTY else realWordPenalty
+            if (isRealWord && !wholeReversal) {
+                penalty += 0.3 * maxOf(0.0, lexicon.logUnigram(id) - lexicon.logUnigram(ownId))
+            }
+            out.add(Candidate(word, id, cost, penalty, onlyReversal && isRealWord))
         }
-        out.sortBy { it.cost - lexicon.logUnigram(it.id) }
+        out.sortBy { it.total(false) - lexicon.logUnigram(it.id) }
         val kept = if (out.size > MAX_CANDIDATES) out.subList(0, MAX_CANDIDATES) else out
         return listOf(identity) + kept
     }
@@ -107,7 +124,9 @@ internal class CandidateGenerator(private val lexicon: Lexicon) {
 
     private companion object {
         const val MAX_CANDIDATES = 24
-        const val WHOLE_REVERSAL = 2.5
+        const val WHOLE_REVERSAL = 2.0
+        /** Share of the real-word penalty that applies to writing a whole word backwards. */
+        const val WHOLE_REVERSAL_PENALTY = 0.4
         val MIRRORS = mapOf(
             'b' to "dp", 'd' to "bp", 'p' to "qbd", 'q' to "p", 'm' to "w",
             'w' to "m", 'n' to "u", 'u' to "n", 's' to "z", 'z' to "s",

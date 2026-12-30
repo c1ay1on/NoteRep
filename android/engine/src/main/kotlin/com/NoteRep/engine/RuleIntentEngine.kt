@@ -38,10 +38,19 @@ class RuleIntentEngine(private val options: EngineOptions = EngineOptions()) : I
             return Correction(lattice.originalText, tokens, Text.join(tokens), SOURCE)
         }
 
-        val builder = EdgeBuilder(lexicon, Data.generator, lattice)
-        val edges = units.indices.map(builder::edgesFrom)
-        val decoder = Decoder(Data.lm, Data.missing, edges, units)
-        val steps = decoder.decode()
+        val cache = HashMap<String, List<Candidate>>()
+        fun search(reversalSeen: Boolean): Pair<Decoder, List<Step>> {
+            val builder = EdgeBuilder(lexicon, Data.generator, lattice, cache, reversalSeen)
+            val decoder = Decoder(Data.lm, Data.missing, units.indices.map(builder::edgesFrom), units)
+            return decoder to decoder.decode()
+        }
+        // If the child clearly mirrored a letter somewhere, look again with that in mind.
+        var (decoder, steps) = search(false)
+        if (steps.indices.any { isClearReversal(decoder, steps, it) }) {
+            val second = search(true)
+            decoder = second.first
+            steps = second.second
+        }
 
         val sentenceLike = options.capitaliseFragments || units.any { it.text in EdgeBuilder.SENTENCE_ENDS }
         var startOfSentence = true
@@ -54,7 +63,7 @@ class RuleIntentEngine(private val options: EngineOptions = EngineOptions()) : I
                 if (edge.observed in EdgeBuilder.SENTENCE_ENDS) startOfSentence = true
                 return@forEachIndexed
             }
-            val judgement = decoder.judge(step, nextWord(steps, index))
+            val judgement = decoder.judge(step, following(steps, index))
             val capitalise = startOfSentence && sentenceLike
             startOfSentence = false
             emit(step, judgement, capitalise, tokens)
@@ -62,13 +71,37 @@ class RuleIntentEngine(private val options: EngineOptions = EngineOptions()) : I
         return Correction(lattice.originalText, tokens, Text.join(tokens), SOURCE)
     }
 
-    private fun nextWord(steps: List<Step>, index: Int): Word? {
-        for (i in index + 1 until steps.size) {
+    /** The next two words of the same sentence, which the language model needs to re-score a choice. */
+    private fun following(steps: List<Step>, index: Int): List<Word> {
+        val words = ArrayList<Word>(4)
+        var i = index + 1
+        while (i < steps.size && words.size < 2) {
             val edge = steps[i].edge
-            if (edge.kind != Kind.PUNCT) return steps[i].inserted ?: edge.words.first()
-            if (edge.observed in EdgeBuilder.SENTENCE_ENDS) return null
+            if (edge.kind == Kind.PUNCT && edge.observed in EdgeBuilder.SENTENCE_ENDS) break
+            steps[i].inserted?.let(words::add)
+            words.addAll(edge.words)
+            i++
         }
-        return null
+        return words.take(2)
+    }
+
+    /** A non-word that became a word by mirroring letters, with reasonable confidence. */
+    private fun isClearReversal(decoder: Decoder, steps: List<Step>, index: Int): Boolean {
+        val edge = steps[index].edge
+        if (edge.kind != Kind.SINGLE) return false
+        val written = edge.observed.lowercase()
+        if (edge.output == written || ChannelModel.compare(written, edge.output).edits != setOf(EditType.REVERSAL)) {
+            return false
+        }
+        // Changing one real word into another only counts as evidence when there is next to no doubt.
+        val needed = if (isCorrectWord(written)) CERTAIN else LIKELY
+        return decoder.judge(steps[index], following(steps, index)).confidence >= needed
+    }
+
+    /** Correctly spelt and not obscure: the engine needs strong evidence before touching it. */
+    private fun isCorrectWord(word: String): Boolean {
+        val id = Data.generator.knownId(word)
+        return id >= 0 && (Data.lexicon.isCommon(id) || Data.lexicon.zipf(id) >= 3.0f)
     }
 
     private fun emit(step: Step, judgement: Decoder.Judgement, capitalise: Boolean, tokens: MutableList<Token>) {
@@ -89,10 +122,11 @@ class RuleIntentEngine(private val options: EngineOptions = EngineOptions()) : I
             )
         }
 
+
         // Never change words that were already fine unless the evidence is very strong.
         val changed = edge.output != edge.observed.lowercase()
-        val wasFine = written.all { lexicon.isCommon(Data.generator.knownId(it.lowercase())) }
-        if (changed && wasFine && judgement.confidence <= CHANGE_COMMON_WORD) {
+        val wasFine = written.all { isCorrectWord(it.lowercase()) }
+        if (changed && wasFine && judgement.confidence <= CHANGE_CORRECT_WORD) {
             val confidence = (1 - judgement.confidence).coerceIn(0.5, 0.99).toFloat()
             written.forEachIndexed { k, w ->
                 val alternatives = if (k == 0) {
@@ -167,7 +201,9 @@ class RuleIntentEngine(private val options: EngineOptions = EngineOptions()) : I
 
     private companion object {
         const val SOURCE = "rules"
-        const val CHANGE_COMMON_WORD = 0.8
+        const val CHANGE_CORRECT_WORD = 0.8
+        const val CERTAIN = 0.97
+        const val LIKELY = 0.6
         const val MIN_INSERTION = 0.45
         const val MAX_INSERTION = 0.6
         const val UNREADABLE = -15.0

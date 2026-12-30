@@ -22,7 +22,7 @@ internal object ChannelModel {
         pair('b', 'd', 1.4)
         pair('p', 'q', 1.2)
         pair('d', 'p', 2.2)
-        pair('b', 'p', 1.7)
+        pair('b', 'p', 1.4)
         pair('m', 'w', 2.2)
         pair('n', 'u', 2.2)
         pair('s', 'z', 1.6)
@@ -83,8 +83,12 @@ internal object ChannelModel {
 
     private val RULES_BY_END: Map<Char, List<Rule>> = RULES.groupBy { it.intended.last() }
 
+    /** Short vowels children most often swap. */
+    private val CLOSE_VOWELS = setOf("ae", "ea", "ei", "ie", "ou", "uo", "au", "ua")
+
     private fun substitution(o: Char, w: Char): Double =
-        REVERSALS["$o$w"] ?: NEAR["$o$w"] ?: if (o in VOWELS && w in VOWELS) 2.7 else 5.5
+        REVERSALS["$o$w"] ?: NEAR["$o$w"]
+            ?: if (o in VOWELS && w in VOWELS) (if ("$o$w" in CLOSE_VOWELS) 2.5 else 3.2) else 5.5
 
     /** The child left out [w]`[j]`. */
     private fun omission(w: String, j: Int): Double {

@@ -3,7 +3,8 @@ package com.NoteRep.engine
 import kotlin.math.exp
 
 /** One chosen edge of the best path, possibly with an inserted small word before it. */
-internal class Step(val edge: Edge, val inserted: Word?, val prevId: Int)
+/** [prev2] and [prev] are the ids of the two words before this step. */
+internal class Step(val edge: Edge, val inserted: Word?, val prev2: Int, val prev: Int)
 
 /** Viterbi search for the cheapest path through the lattice, and local re-scoring for confidences. */
 internal class Decoder(
@@ -12,30 +13,52 @@ internal class Decoder(
     private val edges: List<List<Edge>>,
     private val units: List<Piece>,
 ) {
-    private class Hyp(val cost: Double, val last: Int, val from: Hyp?, val edge: Edge?, val inserted: Word?)
+    /** The two most recent word ids. */
+    private data class History(val prev2: Int, val prev: Int) {
+        fun then(word: Word) = History(prev, word.id)
+    }
 
-    private fun logP(prev: Int, word: Word) = if (word.id < 0) word.unknownLogP else lm.logP(prev, word.id)
+    private class Hyp(val cost: Double, val history: History, val from: Hyp?, val edge: Edge?, val inserted: Word?)
 
-    /** -ln probability of [words] after [prev], including the step into whatever follows. */
-    private fun lmCost(prev: Int, words: List<Word>, next: Word?): Double {
+    private val start = History(-1, Lexicon.START)
+
+    private fun textAt(i: Int): String? = units.getOrNull(i)?.text
+
+    private fun logP(h: History, word: Word) =
+        if (word.id < 0) word.unknownLogP else lm.logP(h.prev2, h.prev, word.id)
+
+    private fun endCost(h: History) = if (h.prev == Lexicon.START) 0.0 else -lm.logP(h.prev2, h.prev, Lexicon.END)
+
+    /** -ln probability of [words] after [history], including the words that follow them. */
+    private fun lmCost(history: History, words: List<Word>, following: List<Word>): Double {
         var cost = 0.0
-        var last = prev
-        for (w in words) {
-            cost -= logP(last, w)
-            last = w.id
+        var h = history
+        for (w in words + following) {
+            cost -= logP(h, w)
+            h = h.then(w)
         }
-        cost -= if (next != null) logP(last, next) else END_WEIGHT * lm.logP(last, Lexicon.END)
+        if (following.isEmpty()) cost += END_WEIGHT * endCost(h)
         return cost
     }
 
     fun decode(): List<Step> {
         val n = units.size
-        val beams = List(n + 1) { HashMap<Int, Hyp>() }
-        beams[0][Lexicon.START] = Hyp(0.0, Lexicon.START, null, null, null)
+        val beams = List(n + 1) { HashMap<History, Hyp>() }
+        beams[0][start] = Hyp(0.0, start, null, null, null)
 
         fun relax(at: Int, hyp: Hyp) {
-            val old = beams[at][hyp.last]
-            if (old == null || hyp.cost < old.cost) beams[at][hyp.last] = hyp
+            val old = beams[at][hyp.history]
+            if (old == null || hyp.cost < old.cost) beams[at][hyp.history] = hyp
+        }
+
+        fun extend(hyp: Hyp, edge: Edge, inserted: Word?, extra: Double) {
+            var cost = hyp.cost + edge.cost + extra
+            var h = hyp.history
+            for (w in listOfNotNull(inserted) + edge.words) {
+                cost -= logP(h, w)
+                h = h.then(w)
+            }
+            relax(edge.end, Hyp(cost, h, hyp, edge, inserted))
         }
 
         for (pos in 0 until n) {
@@ -44,36 +67,23 @@ internal class Decoder(
                 for (edge in edges[pos]) {
                     if (edge.kind == Kind.PUNCT) {
                         val ends = edge.observed in EdgeBuilder.SENTENCE_ENDS
-                        val close = if (ends && hyp.last != Lexicon.START) -lm.logP(hyp.last, Lexicon.END) else 0.0
-                        relax(edge.end, Hyp(hyp.cost + close, if (ends) Lexicon.START else hyp.last, hyp, edge, null))
+                        val close = if (ends) endCost(hyp.history) else 0.0
+                        relax(edge.end, Hyp(hyp.cost + close, if (ends) start else hyp.history, hyp, edge, null))
                         continue
                     }
-                    var cost = hyp.cost + edge.cost
-                    var last = hyp.last
-                    for (w in edge.words) {
-                        cost -= logP(last, w)
-                        last = w.id
-                    }
-                    relax(edge.end, Hyp(cost, last, hyp, edge, null))
-                    for (ins in missing.before(hyp.last, edge.words.first())) {
-                        var withWord = hyp.cost + edge.cost + ins.cost
-                        var prev = hyp.last
-                        for (w in listOf(ins.word) + edge.words) {
-                            withWord -= logP(prev, w)
-                            prev = w.id
-                        }
-                        relax(edge.end, Hyp(withWord, prev, hyp, edge, ins.word))
+                    extend(hyp, edge, null, 0.0)
+                    for (ins in missing.before(hyp.history.prev, edge.words.first(), textAt(edge.end))) {
+                        extend(hyp, edge, ins.word, ins.cost)
                     }
                 }
             }
         }
 
-        var best: Hyp? = beams[n].values.minByOrNull {
-            it.cost - if (it.last == Lexicon.START) 0.0 else END_WEIGHT * lm.logP(it.last, Lexicon.END)
-        }
+        var best: Hyp? = beams[n].values.minByOrNull { it.cost + END_WEIGHT * endCost(it.history) }
         val steps = ArrayList<Step>()
         while (best?.edge != null) {
-            steps.add(Step(best.edge!!, best.inserted, best.from!!.last))
+            val before = best.from!!.history
+            steps.add(Step(best.edge!!, best.inserted, before.prev2, before.prev))
             best = best.from
         }
         return steps.asReversed()
@@ -89,15 +99,16 @@ internal class Decoder(
     )
 
     /** Re-scores every competing reading of a chosen step with its neighbours held fixed (a softmax). */
-    fun judge(step: Step, next: Word?): Judgement {
+    fun judge(step: Step, following: List<Word>): Judgement {
         class Option(val output: String, val inserted: Boolean, val score: Double)
 
         val edge = step.edge
+        val history = History(step.prev2, step.prev)
         val options = ArrayList<Option>()
         fun add(output: String, words: List<Word>, cost: Double) {
-            options.add(Option(output, false, cost + lmCost(step.prevId, words, next)))
-            for (ins in missing.before(step.prevId, words.first())) {
-                options.add(Option(output, true, cost + ins.cost + lmCost(step.prevId, listOf(ins.word) + words, next)))
+            options.add(Option(output, false, cost + lmCost(history, words, following)))
+            for (ins in missing.before(step.prev, words.first(), textAt(edge.end))) {
+                options.add(Option(output, true, cost + ins.cost + lmCost(history, listOf(ins.word) + words, following)))
             }
         }
         edges[edge.start].filter { it.end == edge.end }.forEach { add(it.output, it.words, it.cost) }
@@ -111,7 +122,7 @@ internal class Decoder(
                 list.firstOrNull { it.cost == 0.0 && it.output == it.observed.lowercase() } ?: list.first()
             }
             val bestEach = pieces.map { list ->
-                list.minByOrNull { e -> e.cost - e.words.sumOf { logP(-1, it) } }!!
+                list.minByOrNull { e -> e.cost - e.words.sumOf { logP(History(-1, -1), it) } }!!
             }
             for (choice in listOf(asWritten, bestEach)) {
                 add(choice.joinToString(" ") { it.output }, choice.flatMap { it.words }, choice.sumOf { it.cost })
@@ -133,6 +144,6 @@ internal class Decoder(
     private companion object {
         const val BEAM = 16
         const val END_WEIGHT = 0.5
-        const val TEMPERATURE = 1.3
+        const val TEMPERATURE = 1.0
     }
 }

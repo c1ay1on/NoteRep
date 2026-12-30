@@ -25,9 +25,11 @@ internal class EdgeBuilder(
     private val lexicon: Lexicon,
     private val generator: CandidateGenerator,
     private val lattice: Lattice,
+    private val cache: HashMap<String, List<Candidate>> = HashMap(),
+    /** True on the second pass, once the child has clearly mirrored a letter somewhere in this text. */
+    private val reversalSeen: Boolean = false,
 ) {
     private val units = lattice.units
-    private val cache = HashMap<String, List<Candidate>>()
     private val letterHeight: Float? = units.mapNotNull { u -> u.box?.let { it.bottom - it.top } }
         .sorted().let { if (it.isEmpty()) null else it[it.size / 2] }
 
@@ -84,7 +86,7 @@ internal class EdgeBuilder(
                 if (reading.rank > 0 && c.id < 0) continue
                 // If a lower candidate simply read it better, the child did not make that mistake.
                 val observed = if (c.word == lower && slip) surface else primary
-                offer(Edge(i, i + 1, listOf(wordFor(c, i)), CHANNEL_WEIGHT * c.cost + rankCost, observed, Kind.SINGLE))
+                offer(Edge(i, i + 1, listOf(wordFor(c, i)), CHANNEL_WEIGHT * c.total(reversalSeen) + rankCost, observed, Kind.SINGLE))
             }
         }
     }
@@ -185,7 +187,7 @@ internal class EdgeBuilder(
                 if (lexicon.isBlocked(id) || lexicon.zipf(id) < 2.8f) emptyList()
                 else listOf(Candidate(spelling, id, 0.0))
             } else {
-                candidates(spelling, false).filter { it.id >= 0 && it.cost <= 3.0 }.take(4)
+                candidates(spelling, false).filter { it.id >= 0 && it.total(false) <= 3.0 }.take(4)
             }
             for (c in matches) {
                 // A join that also needs letters fixed is much less likely than an exact one.
@@ -215,6 +217,6 @@ internal class EdgeBuilder(
         private const val SPLIT_COST = 1.5
         private const val CHANNEL_WEIGHT = 1.2
         private const val NAME_LOG_P = -12.0
-        private const val FIRST_WORD_NAME_LOG_P = -14.0
+        private const val FIRST_WORD_NAME_LOG_P = -12.5
     }
 }

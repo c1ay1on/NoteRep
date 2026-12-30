@@ -7,7 +7,8 @@ package com.NoteRep.engine
 internal class MissingWords(private val lexicon: Lexicon, private val lm: LanguageModel) {
     class Insertion(val word: Word, val cost: Double)
 
-    fun before(prev: Int, next: Word): List<Insertion> {
+    /** [after] is the recognised text following [next], if any. */
+    fun before(prev: Int, next: Word, after: String?): List<Insertion> {
         if (prev < 2 || next.id < 0) return emptyList()
         val p = lexicon.words[prev]
         val w = next.text
@@ -19,7 +20,8 @@ internal class MissingWords(private val lexicon: Lexicon, private val lm: Langua
                 out.add(Insertion(Word(word, id), cost))
             }
         }
-        if (w in NOUNS && p in BEFORE_ARTICLE) {
+        // "to park my bike": a determiner after the word means it is being used as a verb, or already has one.
+        if (w in NOUNS && p in BEFORE_ARTICLE && after?.lowercase() !in DETERMINERS) {
             offer(if (w.first() in "aeiou") "an" else "a", -0.3)
             offer("the", 0.8)
         }
@@ -50,5 +52,6 @@ internal class MissingWords(private val lexicon: Lexicon, private val lm: Langua
         val BEFORE_TO = words("want wants wanted going like liked likes love loves need needs have has had got try tried")
         val ADJECTIVES = words("big small little happy sad nice good funny red blue green pretty kind tall short old new hot cold")
         val BEFORE_IS = words("he she it this that")
+        val DETERMINERS = words("a an the my his her your our their its this that these those some")
     }
 }
