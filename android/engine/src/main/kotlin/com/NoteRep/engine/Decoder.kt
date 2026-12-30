@@ -22,7 +22,11 @@ internal class Decoder(
 
     private val start = History(-1, Lexicon.START)
 
-    private fun textAt(i: Int): String? = units.getOrNull(i)?.text
+    /** Small words that may be missing before [edge]; never stacked on top of a corrected word. */
+    private fun insertions(prev: Int, edge: Edge): List<MissingWords.Insertion> {
+        if (edge.kind != Kind.SINGLE || edge.output != edge.observed.lowercase()) return emptyList()
+        return missing.before(prev, edge.words.first(), units.getOrNull(edge.end)?.text)
+    }
 
     private fun logP(h: History, word: Word) =
         if (word.id < 0) word.unknownLogP else lm.logP(h.prev2, h.prev, word.id)
@@ -72,9 +76,7 @@ internal class Decoder(
                         continue
                     }
                     extend(hyp, edge, null, 0.0)
-                    for (ins in missing.before(hyp.history.prev, edge.words.first(), textAt(edge.end))) {
-                        extend(hyp, edge, ins.word, ins.cost)
-                    }
+                    for (ins in insertions(hyp.history.prev, edge)) extend(hyp, edge, ins.word, ins.cost)
                 }
             }
         }
@@ -107,11 +109,14 @@ internal class Decoder(
         val options = ArrayList<Option>()
         fun add(output: String, words: List<Word>, cost: Double) {
             options.add(Option(output, false, cost + lmCost(history, words, following)))
-            for (ins in missing.before(step.prev, words.first(), textAt(edge.end))) {
-                options.add(Option(output, true, cost + ins.cost + lmCost(history, listOf(ins.word) + words, following)))
+        }
+        edges[edge.start].filter { it.end == edge.end }.forEach { other ->
+            add(other.output, other.words, other.cost)
+            for (ins in insertions(step.prev, other)) {
+                val score = other.cost + ins.cost + lmCost(history, listOf(ins.word) + other.words, following)
+                options.add(Option(other.output, true, score))
             }
         }
-        edges[edge.start].filter { it.end == edge.end }.forEach { add(it.output, it.words, it.cost) }
 
         if (edge.end - edge.start > 1) {
             // The alternative to joining is reading each piece on its own.

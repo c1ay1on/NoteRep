@@ -190,6 +190,8 @@ internal class EdgeBuilder(
             val matches: List<Candidate> = if (id >= 0) {
                 if (lexicon.isBlocked(id) || lexicon.zipf(id) < 2.8f) emptyList()
                 else listOf(Candidate(spelling, id, 0.0))
+            } else if (allKnown) {
+                emptyList() // two real words only join into an exact dictionary word
             } else {
                 candidates(spelling, false).filter { it.id >= 0 && it.total(false) <= 3.0 }.take(4)
             }

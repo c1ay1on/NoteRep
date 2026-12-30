@@ -21,9 +21,9 @@ data class EngineOptions(val capitaliseFragments: Boolean = false)
  */
 class RuleIntentEngine(private val options: EngineOptions = EngineOptions()) : IntentEngine {
 
+    /** Loads the data and runs a sample, so that the first real page is not slowed by a cold start. */
     fun warmUp() {
-        Data.missing
-        Data.generator
+        correct(textInput("i wud like a new bik/e becos it is verybig."))
     }
 
     override suspend fun infer(input: EngineInput): Correction = correct(input)

@@ -45,7 +45,10 @@ internal class CandidateGenerator(private val lexicon: Lexicon) {
         if (observed.length > 24 || observed.all { it.isDigit() }) return listOf(identity)
 
         val pool = HashSet<Int>(256)
-        symSpell.lookup(observed, if (observed.length <= 3) 1 else 2, pool)
+        val edits = if (observed.length <= 3) 1 else 2
+        symSpell.lookup(observed, edits, pool)
+        // The index matches on hashed prefixes, so drop the far-off hits before the costlier weighted comparison.
+        pool.removeAll { !withinDistance(observed, lexicon.words[it], 2) }
         val keys = DoubleMetaphone.encode(observed)
         for (key in setOf(keys.primary, keys.alternate)) {
             bySound[key]?.let { pool.addAll(if (it.size > 60) it.subList(0, 60) else it) }
@@ -100,6 +103,31 @@ internal class CandidateGenerator(private val lexicon: Lexicon) {
         out.sortBy { it.total(false) - lexicon.logUnigram(it.id) }
         val kept = if (out.size > MAX_CANDIDATES) out.subList(0, MAX_CANDIDATES) else out
         return listOf(identity) + kept
+    }
+
+    /** Plain Damerau (optimal string alignment) distance of at most [max], stopping early. */
+    private fun withinDistance(a: String, b: String, max: Int): Boolean {
+        if (kotlin.math.abs(a.length - b.length) > max) return false
+        var before = IntArray(b.length + 1)
+        var previous = IntArray(b.length + 1) { it }
+        var current = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            current[0] = i
+            var best = i
+            for (j in 1..b.length) {
+                var d = previous[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1
+                d = minOf(d, previous[j] + 1, current[j - 1] + 1)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) d = minOf(d, before[j - 2] + 1)
+                current[j] = d
+                best = minOf(best, d)
+            }
+            if (best > max) return false
+            val spare = before
+            before = previous
+            previous = current
+            current = spare
+        }
+        return previous[b.length] <= max
     }
 
     /** The id of a word as written, treating "Sam's" as known when "Sam" is. */
