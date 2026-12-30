@@ -84,6 +84,10 @@ internal class EdgeBuilder(
             for (c in candidates(lower, capitalised)) {
                 // An unreadable lower-ranked guess is no help to anyone.
                 if (reading.rank > 0 && c.id < 0) continue
+                // A capitalised word we don't know is probably a name: only a very likely slip replaces it.
+                if (capitalised && generator.knownId(primary.lowercase()) < 0 && c.id >= 0 &&
+                    reading.rank == 0 && CHANNEL_WEIGHT * c.total(reversalSeen) > NAME_MAX_COST
+                ) continue
                 // If a lower candidate simply read it better, the child did not make that mistake.
                 val observed = if (c.word == lower && slip) surface else primary
                 offer(Edge(i, i + 1, listOf(wordFor(c, i)), CHANNEL_WEIGHT * c.total(reversalSeen) + rankCost, observed, Kind.SINGLE))
@@ -217,6 +221,7 @@ internal class EdgeBuilder(
         private const val SPLIT_COST = 1.5
         private const val CHANNEL_WEIGHT = 1.2
         private const val NAME_LOG_P = -12.0
+        private const val NAME_MAX_COST = 4.0
         private const val FIRST_WORD_NAME_LOG_P = -12.5
     }
 }

@@ -104,6 +104,13 @@ class RuleIntentEngineTest {
         assertEquals("when I was there", correct("when i was there").correctedText)
     }
 
+    @Test fun namesAreNotRenamed() {
+        for (text in listOf("Meera was sad", "my friend Meera came", "Ishaan has a dog", "Priya and Aarav ran home.")) {
+            assertEquals(text, correct(text).correctedText)
+        }
+        assertEquals("The dog ran.", correct("Teh dog ran.").correctedText)
+    }
+
     @Test fun oddInputDoesNotCrash() {
         assertEquals("", engine.correct(EngineInput(emptyList())).correctedText)
         assertEquals("", correct("   ").correctedText)
