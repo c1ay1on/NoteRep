@@ -9,6 +9,7 @@ from difflib import SequenceMatcher
 
 import httpx
 
+from .clean import is_clean
 from .config import Settings
 from .refine_schemas import Correction, EditType, EngineInput, Token
 
@@ -21,7 +22,7 @@ MAX_TEXT_CHARS = 4000
 SMALL_WORDS = frozenset(
     "a an the to of in on at is am are was were be been and or but it i my me we he she they "
     "his her our your their its this that for with so as by up do did had has have will would "
-    "can could not no if then there some from into out off".split()
+    "can could if then there some from into out off".split()
 )
 
 SYSTEM_PROMPT = """\
@@ -63,15 +64,36 @@ def _letters(text: str) -> str:
     return "".join(c for c in text.lower() if c.isalnum())
 
 
+def _split_groups(tokens: list[Token]) -> list[tuple[str, tuple[str, ...]]]:
+    """(original, words it became) for every piece of writing turned into several words."""
+    groups: list[tuple[str, list[str]]] = []
+    previous = None
+    for token in tokens:
+        if token.original is None:
+            previous = None
+            continue
+        words = [_letters(word) for word in token.text.split()]
+        split = EditType.SPLIT_MERGED_WORDS in token.edit_types
+        if split and token.original == previous:
+            groups[-1][1].extend(words)
+        else:
+            groups.append((token.original, words))
+        previous = token.original if split else None
+    return [(original, tuple(words)) for original, words in groups if len(words) > 1]
+
+
 def _check_faithful(reply: Correction, rule: Correction) -> None:
     """Reject replies that drop, invent or swap out the child's words."""
     proposals = {_letters(t.text) for t in rule.tokens}
     proposals |= {_letters(a) for t in rule.tokens for a in t.alternatives}
+    proposed_additions = {
+        _letters(t.text) for t in rule.tokens if t.original is None and EditType.MISSING_WORD in t.edit_types
+    }
     written: list[str] = []
     previous_split = None
     for token in reply.tokens:
         if token.original is None and EditType.MISSING_WORD in token.edit_types:
-            if _letters(token.text) not in SMALL_WORDS:
+            if _letters(token.text) not in SMALL_WORDS | proposed_additions:
                 raise RejectedReply("added a word that is not a small word")
             continue
         if token.original is None:
@@ -90,6 +112,13 @@ def _check_faithful(reply: Correction, rule: Correction) -> None:
             raise RejectedReply("replacement is unrelated to what was written")
     if "".join(written) != _letters(rule.original_text):
         raise RejectedReply("words do not match what the child wrote")
+    # Unless the rules proposed the same split, it must use nearly the same letters.
+    proposed_splits = _split_groups(rule.tokens)
+    for original, words in _split_groups(reply.tokens):
+        if (original, words) in proposed_splits:
+            continue
+        if SequenceMatcher(None, _letters(original), "".join(words)).ratio() < 0.8:
+            raise RejectedReply("split adds words the child did not write")
 
 
 def join_tokens(tokens: list[Token]) -> str:
@@ -153,6 +182,8 @@ async def refine(
         reply = await asyncio.wait_for(
             _ask_groq(settings, engine_input, rule, transport), settings.groq_timeout
         )
+        if not is_clean(reply.model_dump(mode="json")):
+            raise RejectedReply("reply contains characters that cannot be sent")
         _check_faithful(reply, rule)
     except httpx.HTTPStatusError as error:
         logger.warning("refine fallback: Groq returned HTTP %s", error.response.status_code)
