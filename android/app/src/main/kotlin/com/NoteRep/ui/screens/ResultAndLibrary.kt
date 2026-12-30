@@ -9,6 +9,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -19,6 +21,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.NoteRep.data.SyncState
 import com.NoteRep.data.WorkEntity
+import com.NoteRep.net.RemoteComment
+import com.NoteRep.ui.components.EmptyState
+import com.NoteRep.ui.components.OfflineBanner
+import com.NoteRep.ui.components.TeacherNote
 import com.NoteRep.ui.AppViewModel
 import com.NoteRep.ui.Screen
 import com.NoteRep.ui.components.BigButton
@@ -47,19 +53,31 @@ fun ResultScreen(vm: AppViewModel) {
 
 @Composable
 fun LibraryScreen(vm: AppViewModel) {
-    val works by vm.container.works.works.collectAsState(initial = emptyList())
+    val works by vm.container.works.works.collectAsState(initial = null)
+    val online by vm.online.collectAsState()
+    // Fetch teacher comments when the screen opens and whenever the phone comes back online.
+    LaunchedEffect(online) { if (online) vm.refreshLibrary() }
     ScreenColumn("My work", onBack = vm::back) {
-        if (works.isEmpty()) Text("Nothing here yet. Your first page will show up here.")
-        works.forEach { WorkCard(it) }
+        if (!online) {
+            OfflineBanner("You're offline. Your pages are safe on this phone. Teacher notes show up when you're online.")
+        } else if (vm.libraryOffline && works.orEmpty().any { it.syncState == SyncState.SYNCED }) {
+            OfflineBanner("I couldn't fetch your teacher's notes just now. I'll try again next time.")
+        }
+        val list = works
+        when {
+            list == null -> CircularProgressIndicator()
+            list.isEmpty() -> EmptyState("Nothing here yet", "Write your first page and it will live here.")
+            else -> list.forEach { work -> WorkCard(work, work.remoteId?.let { vm.comments[it] }.orEmpty()) }
+        }
     }
 }
 
 @Composable
-private fun WorkCard(work: WorkEntity) {
+private fun WorkCard(work: WorkEntity, comments: List<RemoteComment>) {
     val (icon, status) = when (work.syncState) {
-        SyncState.SYNCED -> "✓" to "Saved online"
-        SyncState.PENDING -> "⏳" to "Waiting to sync"
-        SyncState.FAILED -> "⚠" to "Not synced yet. It will try again."
+        SyncState.SYNCED -> "✓" to "Shared with your grown-ups"
+        SyncState.PENDING -> "⏳" to "Waiting to send"
+        SyncState.FAILED -> "☁" to "Not sent yet. I'll try again."
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -71,6 +89,7 @@ private fun WorkCard(work: WorkEntity) {
             PdfRow("My page", File(work.cleanPath))
             PdfRow("My words", File(work.childTranscriptPath))
             PdfRow("For grown-ups", File(work.adultTranscriptPath))
+            comments.filter { it.text.isNotBlank() }.forEach { TeacherNote(it.teacherName, it.text) }
         }
     }
 }

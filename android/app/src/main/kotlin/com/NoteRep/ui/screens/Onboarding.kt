@@ -26,6 +26,7 @@ import com.NoteRep.BuildConfig
 import com.NoteRep.ui.AppViewModel
 import com.NoteRep.ui.Screen
 import com.NoteRep.ui.components.BigButton
+import com.NoteRep.ui.components.ErrorNote
 import com.NoteRep.ui.components.Mascot
 import com.NoteRep.ui.components.ScreenColumn
 import com.NoteRep.ui.openLink
@@ -35,6 +36,7 @@ fun WelcomeScreen(vm: AppViewModel) {
     val context = LocalContext.current
     ScreenColumn("Welcome to NoteRep") {
         Mascot()
+        vm.message?.let { ErrorNote(it) }
         Text("Who is here today?", style = MaterialTheme.typography.titleLarge)
         BigButton("I'm a child", { vm.go(Screen.Profile) }, Modifier.fillMaxWidth())
         BigButton("I'm a parent", { vm.go(Screen.ParentJoin) }, Modifier.fillMaxWidth(), outlined = true)

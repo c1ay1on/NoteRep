@@ -71,8 +71,8 @@ fun SettingsScreen(vm: AppViewModel, settings: Settings, calibration: Calibratio
     }
     if (confirmDelete) {
         Confirm(
-            "Delete everything on this phone?",
-            "Letters, writing and pages on this phone will be gone. Pages already sent online are not removed by this.",
+            "Delete all your data?",
+            "Your letters, writing and pages on this phone will be gone. Pages you shared online are removed too, if you're online.",
             "Delete",
             { confirmDelete = false },
             vm::deleteEverything,

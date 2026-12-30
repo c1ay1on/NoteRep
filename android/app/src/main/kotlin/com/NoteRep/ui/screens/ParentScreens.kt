@@ -25,6 +25,10 @@ import com.NoteRep.net.RemoteWork
 import com.NoteRep.ui.AppViewModel
 import com.NoteRep.ui.Screen
 import com.NoteRep.ui.components.BigButton
+import com.NoteRep.ui.components.EmptyState
+import com.NoteRep.ui.components.ErrorNote
+import com.NoteRep.ui.components.OfflineBanner
+import com.NoteRep.ui.components.TeacherNote
 import com.NoteRep.ui.components.ScreenColumn
 import com.NoteRep.ui.openPdf
 import kotlinx.coroutines.CancellationException
@@ -49,7 +53,7 @@ fun ParentJoinScreen(vm: AppViewModel) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { ErrorNote(it) }
         BigButton(
             if (busy) "Joining…" else "Join",
             {
@@ -62,7 +66,7 @@ fun ParentJoinScreen(vm: AppViewModel) {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        error = "That didn't work. Check the code and your internet."
+                        error = "That didn't work. Check the code and your internet, then try again."
                     } finally {
                         busy = false
                     }
@@ -109,20 +113,22 @@ fun ParentListScreen(vm: AppViewModel, childName: String) {
     }
 
     ScreenColumn("$childName's work") {
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        error?.let { OfflineBanner(it) }
         val list = works
         when {
             list == null && error == null -> CircularProgressIndicator()
-            list != null && list.isEmpty() -> Text("No work has been shared yet.")
+            list != null && list.isEmpty() -> EmptyState("No pages yet", "When $childName finishes a page, it shows up here.")
         }
         list?.forEach { work ->
             val id = work.key ?: return@forEach
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(work.title ?: "Writing", style = MaterialTheme.typography.titleMedium)
-                    Text((work.dateIso ?: work.createdAt).orEmpty())
+                    Text(work.day)
                     BigButton("Clean page", { open(id, "clean") }, Modifier.fillMaxWidth())
-                    BigButton("Transcript", { open(id, "transcript_adult") }, Modifier.fillMaxWidth(), outlined = true)
+                    BigButton("Transcript for grown-ups", { open(id, "transcript_adult") }, Modifier.fillMaxWidth(), outlined = true)
+                    BigButton("Child's transcript", { open(id, "transcript_child") }, Modifier.fillMaxWidth(), outlined = true)
+                    work.comments.filter { it.text.isNotBlank() }.forEach { TeacherNote(it.teacherName, it.text) }
                 }
             }
         }
