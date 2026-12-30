@@ -44,6 +44,15 @@ class BackendRepository(private val api: NoteRepApi, private val settings: Setti
         false
     }
 
+    /** The child's token, joining first if needed, or null when the backend cannot be reached. */
+    suspend fun childTokenOrNull(): String? = try {
+        ensureChildJoined()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     suspend fun upload(work: WorkEntity): String {
         val token = ensureChildJoined()
         val meta = ApiJson.encodeToString(WorkMeta.serializer(), WorkMeta(work.workId, work.childName, work.dateIso, work.title))
@@ -67,7 +76,34 @@ class BackendRepository(private val api: NoteRepApi, private val settings: Setti
     suspend fun parentWorks(): List<RemoteWork> {
         val s = settings.current()
         val token = checkNotNull(s.parentToken)
-        val json = api.works(bearer(token), checkNotNull(s.parentChildId))
+        return parseWorks(api.works(bearer(token), checkNotNull(s.parentChildId)))
+    }
+
+    /** The child's own works on the server, with teacher comments. Throws when offline. */
+    suspend fun childWorks(): List<RemoteWork> {
+        val token = ensureChildJoined()
+        return parseWorks(api.works(bearer(token), settings.current().remoteChildId))
+    }
+
+    /**
+     * Best effort: removes the child's works, comments and parent links from the server.
+     * Returns true when there was nothing online or it was removed.
+     */
+    suspend fun deleteRemoteChild(): Boolean {
+        val s = settings.current()
+        val token = s.childToken ?: return true
+        val id = s.remoteChildId ?: return true
+        return try {
+            val response = api.deleteChild(bearer(token), id)
+            response.isSuccessful || response.code() == 404
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun parseWorks(json: kotlinx.serialization.json.JsonElement): List<RemoteWork> {
         val array = json as? JsonArray ?: (json as JsonObject).values.filterIsInstance<JsonArray>().first()
         return ApiJson.decodeFromJsonElement(ListSerializer(RemoteWork.serializer()), array).filter { it.key != null }
     }

@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.NoteRep.logic.ConfirmWord
 import com.NoteRep.logic.TextJoiner
@@ -62,6 +63,7 @@ fun ConfirmScreen(vm: AppViewModel) {
     val speaking = spoken?.let { TextJoiner.tokenAt(joined, it.first) }
 
     ScreenColumn("Is this what you meant?", onBack = vm::back) {
+        if (vm.smartHelpUsed) SmartHelpBadge()
         Text("Tap a word to hear it or change it.")
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -83,6 +85,26 @@ fun ConfirmScreen(vm: AppViewModel) {
     val word = index?.let { vm.words.getOrNull(it) }
     if (index != null && word != null) {
         WordDialog(vm, index, word) { selected = null }
+    }
+}
+
+/** Small badge shown when online Smart help checked the words. It can only suggest; the child decides. */
+@Composable
+private fun SmartHelpBadge() {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = Color(0xFFE8F0FE),
+        border = BorderStroke(1.dp, RuleBlue),
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            contentDescription = "Smart help checked these words online. You still choose."
+        },
+    ) {
+        Text(
+            "✨ Smart help",
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = Color(0xFF1F4E8C),
+        )
     }
 }
 

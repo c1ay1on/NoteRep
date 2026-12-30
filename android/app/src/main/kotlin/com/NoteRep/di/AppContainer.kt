@@ -11,6 +11,7 @@ import com.NoteRep.layout.HandwritingLayouter
 import com.NoteRep.model.IntentEngine
 import com.NoteRep.model.PageLayouter
 import com.NoteRep.net.BackendRepository
+import com.NoteRep.net.Connectivity
 import com.NoteRep.net.NoteRepApi
 import com.NoteRep.net.RefiningIntentEngine
 import com.NoteRep.pdf.InkPdfService
@@ -36,18 +37,28 @@ class AppContainer(private val context: Context) {
     val glyphs = GlyphRepository(dao)
     val works = WorkRepository(context, dao, layouter, pdf)
     val backend = BackendRepository(api, settings)
-    val intentEngine: IntentEngine = RefiningIntentEngine(localEngine, api, settings)
+    val connectivity = Connectivity(context)
+    val intentEngine: IntentEngine = RefiningIntentEngine(
+        local = localEngine,
+        api = api,
+        smartHelpOn = { settings.current().smartHelp },
+        isOnline = connectivity::isOnline,
+        childToken = backend::childTokenOrNull,
+    )
     val pageRecognizer = PageRecognizer(handwriting)
     val speaker by lazy { Speaker(context) }
 
     suspend fun prepareRecognizer() = handwriting.prepare()
 
-    suspend fun deleteAllData() {
+    /** Deletes everything on this phone. Returns false when pages shared online could not be removed too. */
+    suspend fun deleteAllData(): Boolean {
         speaker.stop()
+        val remoteGone = kotlinx.coroutines.withTimeoutOrNull(8_000) { backend.deleteRemoteChild() } ?: false
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             database.clearAllTables()
             works.deleteFiles()
         }
         settings.clear()
+        return remoteGone
     }
 }

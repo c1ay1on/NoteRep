@@ -11,9 +11,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
@@ -51,7 +53,16 @@ data class WorkCreatedResponse(val workId: String)
 @Serializable
 data class RefineRequest(val engineInput: EngineInput, val ruleCorrection: Correction)
 
-/** The contract only says "list", so every field but the id is optional. */
+/** A teacher's comment on a work, as listed by `GET /api/works`. */
+@Serializable
+data class RemoteComment(
+    val commentId: String? = null,
+    val teacherName: String? = null,
+    val text: String = "",
+    val createdAt: String? = null,
+)
+
+/** One row of `GET /api/works`. Every field but the id is optional so older servers still parse. */
 @Serializable
 data class RemoteWork(
     val workId: String? = null,
@@ -59,8 +70,12 @@ data class RemoteWork(
     val title: String? = null,
     val dateIso: String? = null,
     val createdAt: String? = null,
+    val comments: List<RemoteComment> = emptyList(),
 ) {
     val key: String? get() = workId ?: id
+
+    /** The day it was written, as yyyy-mm-dd. */
+    val day: String get() = (dateIso ?: createdAt).orEmpty().take(10)
 }
 
 interface NoteRepApi {
@@ -81,13 +96,17 @@ interface NoteRepApi {
         @Part summary: MultipartBody.Part,
     ): WorkCreatedResponse
 
-    /** Either a bare array or an object wrapping one. */
+    /** Either a bare array or an object wrapping one. A null child_id means "my own" for child and parent tokens. */
     @GET("api/works")
-    suspend fun works(@Header("Authorization") auth: String, @Query("child_id") childId: String): JsonElement
+    suspend fun works(@Header("Authorization") auth: String, @Query("child_id") childId: String?): JsonElement
 
     @Streaming
     @GET("api/works/{id}/pdf/{kind}")
     suspend fun pdf(@Header("Authorization") auth: String, @Path("id") id: String, @Path("kind") kind: String): ResponseBody
+
+    /** Removes the child, their works, comments and parent links from the server. */
+    @DELETE("api/children/{id}")
+    suspend fun deleteChild(@Header("Authorization") auth: String, @Path("id") childId: String): Response<Unit>
 
     @POST("api/intent/refine")
     suspend fun refine(@Header("Authorization") auth: String, @Body body: RefineRequest): Correction
