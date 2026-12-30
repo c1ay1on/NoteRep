@@ -6,14 +6,14 @@ import com.NoteRep.data.GlyphRepository
 import com.NoteRep.data.NoteRepDatabase
 import com.NoteRep.data.SettingsStore
 import com.NoteRep.data.WorkRepository
-import com.NoteRep.fake.FakeIntentEngine
-import com.NoteRep.fake.FakeLayouter
-import com.NoteRep.fake.FakePdf
+import com.NoteRep.engine.RuleIntentEngine
+import com.NoteRep.layout.HandwritingLayouter
 import com.NoteRep.model.IntentEngine
 import com.NoteRep.model.PageLayouter
 import com.NoteRep.net.BackendRepository
 import com.NoteRep.net.NoteRepApi
 import com.NoteRep.net.RefiningIntentEngine
+import com.NoteRep.pdf.InkPdfService
 import com.NoteRep.pdf.PdfService
 import com.NoteRep.recognition.HandwritingRecognizer
 import com.NoteRep.recognition.MlKitRecognizer
@@ -22,10 +22,10 @@ import com.NoteRep.speech.Speaker
 
 /** Manual dependency injection: the one place that chooses implementations. */
 class AppContainer(private val context: Context) {
-    // Swap these three lines for the real modules.
-    private val localEngine: IntentEngine = FakeIntentEngine()
-    private val layouter: PageLayouter = FakeLayouter()
-    private val pdf: PdfService = FakePdf()
+    private val ruleEngine = RuleIntentEngine()
+    private val localEngine: IntentEngine = ruleEngine
+    private val layouter: PageLayouter = HandwritingLayouter()
+    private val pdf: PdfService = InkPdfService
 
     private val database = NoteRepDatabase.create(context)
     private val api = NoteRepApi.create(BuildConfig.BACKEND_URL)

@@ -10,10 +10,7 @@ import com.NoteRep.model.Stroke
 import com.NoteRep.model.WorkMeta
 import java.io.OutputStream
 
-/**
- * Same signatures as InkPdf in :pdf, as an interface so the app can run without it.
- * When :pdf is merged, add a PdfService that forwards to InkPdf and use it in AppContainer.
- */
+/** Same signatures as InkPdf in :pdf, as an interface so tests can swap it. [InkPdfService] forwards to InkPdf. */
 interface PdfService {
     fun renderCleanPage(pages: List<LaidOutPage>, spec: PageSpec, meta: WorkMeta, out: OutputStream)
 

@@ -40,10 +40,9 @@ kotlin { jvmToolchain(17) }
 
 dependencies {
     implementation(project(":core-model"))
-    // Swap the fakes in di/AppContainer.kt for these once the modules are merged:
-    // implementation(project(":engine"))
-    // implementation(project(":layout"))
-    // implementation(project(":pdf"))
+    implementation(project(":engine"))
+    implementation(project(":layout"))
+    implementation(project(":pdf"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
