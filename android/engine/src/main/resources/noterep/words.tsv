@@ -3004,7 +3004,7 @@ universal	449
 vast	449	
 visitors	449	
 wanting	449	S
-auto	448	
+auto	448	K
 consistent	448	
 continuing	448	
 earn	448	S
@@ -4622,7 +4622,7 @@ landed	424
 laughed	424	S
 laura	424	P
 lazy	424	S
-mama	424	
+mama	424	K
 marshall	424	P
 mitchell	424	P
 modified	424	
@@ -8115,6 +8115,7 @@ hopkins	389	P
 imprisonment	389	
 indonesian	389	P
 jenny	389	
+ji	389	K
 lacks	389	
 landlord	389	S
 landmark	389	
@@ -13420,6 +13421,7 @@ misuse	354
 mitigate	354	
 mona	354	P
 nairobi	354	P
+nana	354	K
 nausea	354	
 neurological	354	
 nicola	354	P
@@ -14067,10 +14069,14 @@ avid	350
 avoids	350	
 badges	350	
 barbados	350	P
+barfi	350	K
 barge	350	S
 bartender	350	
 bert	350	P
+bhaiya	350	K
+bindi	350	K
 birch	350	
+biryani	350	K
 bland	350	
 blended	350	
 bohemian	350	
@@ -14089,9 +14095,15 @@ burlington	350	P
 bursts	350	
 cannes	350	P
 canoe	350	
+carrom	350	K
 centred	350	
+chacha	350	K
+chachi	350	K
+chai	350	K
+chapati	350	K
 chilly	350	
 chords	350	
+chutney	350	K
 cider	350	
 clowns	350	
 clueless	350	
@@ -14103,16 +14115,26 @@ correspond	350
 cradle	350	
 crappy	350	
 crippled	350	
+dada	350	K
+dadi	350	K
+dal	350	K
 damien	350	P
 dayton	350	P
 decency	350	
 deficits	350	
 despise	350	
 destroyer	350	
+didi	350	K
 diocese	350	
 dispersed	350	
+diwali	350	K
+diya	350	K
 docs	350	
 doorstep	350	
+dosa	350	K
+dupatta	350	K
+dussehra	350	K
+eid	350	K
 eliot	350	P
 embarked	350	
 enriched	350	
@@ -14122,9 +14144,11 @@ foley	350	P
 footing	350	
 fulton	350	P
 garments	350	
+gilli	350	K
 glamorous	350	
 goldberg	350	P
 growers	350	
+halwa	350	K
 handler	350	
 hangover	350	
 haters	350	
@@ -14132,10 +14156,12 @@ havoc	350
 hind	350	S
 hitter	350	
 hive	350	
+holi	350	K
 homophobic	350	
 honolulu	350	P
 humid	350	
 hyderabad	350	P
+idli	350	K
 illuminated	350	
 imam	350	
 implants	350	
@@ -14145,11 +14171,19 @@ influencing	350
 invading	350	
 irritated	350	
 jackpot	350	
+jalebi	350	K
 jurassic	350	P
+kabaddi	350	K
 kangaroo	350	
+kheer	350	K
+khichdi	350	K
 klaus	350	P
 knowingly	350	
+kurta	350	K
+ladoo	350	K
+lassi	350	K
 legged	350	
+lehenga	350	K
 lex	350	
 liberalism	350	
 liberia	350	P
@@ -14158,10 +14192,14 @@ litre	350
 locomotive	350	
 longing	350	S
 mailed	350	
+mami	350	K
 mantra	350	
 mapped	350	
 marcel	350	
+masala	350	K
 mating	350	
+mausi	350	K
+mehndi	350	K
 mesa	350	
 microscope	350	
 milky	350	
@@ -14171,17 +14209,24 @@ moe	350	P
 monumental	350	
 moth	350	
 multiply	350	
+naan	350	K
+nani	350	K
 narcotics	350	
+navratri	350	K
 nuggets	350	
 nuisance	350	
 obedience	350	
 objected	350	
 obligated	350	
+onam	350	K
 organise	350	
 outing	350	
 overdue	350	
 overload	350	
+pakora	350	K
+paneer	350	K
 parasites	350	
+paratha	350	K
 payable	350	
 paycheck	350	
 peaches	350	
@@ -14191,6 +14236,8 @@ pilgrimage	350
 pillows	350	
 pivot	350	
 pivotal	350	
+poha	350	K
+pongal	350	K
 pressured	350	
 preventive	350	
 primer	350	
@@ -14199,17 +14246,26 @@ progressing	350
 provoke	350	
 pulmonary	350	
 punishing	350	
+puri	350	K
 rad	350	
 radicals	350	
+rakhi	350	K
+rangoli	350	K
 raspberry	350	
 reconcile	350	
 regression	350	
 resilient	350	
+rickshaw	350	K
 roaming	350	
+roti	350	K
 router	350	
 routines	350	
 ryder	350	P
 sabbath	350	
+sambar	350	K
+samosa	350	K
+saree	350	K
+sari	350	K
 schneider	350	P
 schwartz	350	P
 scouting	350	
@@ -14234,10 +14290,12 @@ tai	350	P
 tallest	350	
 taped	350	
 tedious	350	
+tiffin	350	K
 toxins	350	
 troubling	350	
 tug	350	
 twists	350	
+upma	350	K
 utilization	350	
 volkswagen	350	P
 walkers	350	
@@ -22160,7 +22218,6 @@ cornerback	308
 credence	308	
 creeks	308	
 crossfire	308	
-dada	308	
 debtor	308	
 denouncing	308	
 densities	308	
@@ -22764,7 +22821,6 @@ resurrect	306
 ringer	306	
 rooftops	306	
 salvaged	306	
-sari	306	
 saucer	306	
 scrapping	306	
 scrappy	306	
@@ -27915,7 +27971,6 @@ retaliatory	285
 revolutionize	285	
 revs	285	
 rhinoceros	285	
-rickshaw	285	
 rollover	285	
 romp	285	
 rustling	285	S
@@ -30733,7 +30788,6 @@ castrated	274
 chipmunk	274	
 chronicling	274	
 chucking	274	
-chutney	274	
 coda	274	
 coders	274	
 colluded	274	
@@ -34018,7 +34072,6 @@ rockaway	263
 roubles	263	
 rumba	263	
 salvaging	263	
-saree	263	
 satirist	263	
 screenplays	263	
 sharpshooter	263	
@@ -35418,7 +35471,6 @@ mistral	258
 mockingly	258	
 morbidly	258	
 mucking	258	
-naan	258	
 naivety	258	
 nastiness	258	
 newsstand	258	
@@ -36696,7 +36748,6 @@ thermometers	254
 thermostats	254	
 thievery	254	
 threesomes	254	
-tiffin	254	
 timepiece	254	
 tourmaline	254	
 tourniquet	254	
@@ -49095,7 +49146,6 @@ ruder	213
 sables	213	
 saddling	213	
 salubrious	213	
-samosa	213	
 schizo	213	
 secy	213	
 sharpies	213	
@@ -50687,7 +50737,6 @@ riveter	208
 roadrunners	208	
 robocalls	208	
 rya	208	
-sambar	208	
 sandcastles	208	
 satirize	208	
 scandalously	208	
@@ -55958,7 +56007,6 @@ caret	191
 caricaturist	191	
 carpetbaggers	191	
 cathepsin	191	
-chapati	191	
 chapbooks	191	
 charr	191	
 chervil	191	
@@ -59952,51 +60000,3 @@ excretes	179
 exordium	179	
 exoteric	179	
 expectorant	179	
-extortionists	179	
-eyedropper	179	
-fascinations	179	
-fastidiously	179	
-fenestra	179	
-fertilizes	179	
-fettered	179	
-fidgets	179	
-filariasis	179	
-finalisation	179	
-firebrands	179	
-fishponds	179	
-flashbulbs	179	
-flatworms	179	
-flossy	179	
-fluster	179	
-foliated	179	
-footrest	179	
-forelock	179	
-foreskins	179	
-forint	179	
-formidably	179	
-forsakes	179	
-fossae	179	
-frankfurters	179	
-frons	179	
-galvanise	179	
-gambol	179	
-gentrify	179	
-glacis	179	
-glassing	179	
-glomerulonephritis	179	
-glottis	179	
-golfed	179	
-granges	179	
-granulomas	179	
-groupware	179	
-grumblings	179	
-guillemot	179	
-gurnard	179	
-hairlines	179	
-halfheartedly	179	
-harped	179	
-haughtily	179	
-henpecked	179	
-hest	179	
-hews	179	
-hindbrain	179	

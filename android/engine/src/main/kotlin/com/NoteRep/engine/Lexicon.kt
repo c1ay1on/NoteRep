@@ -69,18 +69,31 @@ internal class Lexicon private constructor(
     }
 }
 
-/** Bigram model with absolute discounting, backing off to the lexicon's unigram frequencies. */
+/** Trigram and bigram counts with absolute discounting, backing off to the lexicon's unigram frequencies. */
 internal class LanguageModel private constructor(
     private val lexicon: Lexicon,
     private val rows: Array<Row?>,
+    private val triples: Map<Long, Row>,
 ) {
     private class Row(val next: IntArray, val counts: IntArray, val total: Int, val backoff: Double)
 
-    fun count(prev: Int, next: Int): Int {
-        if (prev < 0 || next < 0) return 0
-        val row = rows[prev] ?: return 0
+    fun count(prev: Int, next: Int): Int = if (prev < 0 || next < 0) 0 else countIn(rows[prev], next)
+
+    private fun countIn(row: Row?, next: Int): Int {
+        if (row == null) return 0
         val i = row.next.binarySearch(next)
         return if (i < 0) 0 else row.counts[i]
+    }
+
+    /** ln P(next | prev2, prev). Falls back to the bigram when the two-word context is rare. */
+    fun logP(prev2: Int, prev: Int, next: Int): Double {
+        val bigram = logP(prev, next)
+        if (prev2 < 0 || prev < 0) return bigram
+        val row = triples[key(prev2, prev)] ?: return bigram
+        if (row.total < MIN_CONTEXT) return bigram
+        val seen = kotlin.math.max(countIn(row, next) - DISCOUNT, 0.0) / row.total
+        val p = kotlin.math.exp(bigram)
+        return kotlin.math.ln(TRIGRAM_WEIGHT * (seen + row.backoff * p) + (1 - TRIGRAM_WEIGHT) * p)
     }
 
     /** ln P(next | prev). [next] must be a known word id; an unknown [prev] (-1) gives the unigram. */
@@ -99,6 +112,25 @@ internal class LanguageModel private constructor(
         private const val TRUST = 0.8
         private const val END_UNIGRAM = 0.05
         private const val MAGIC = 0x4E524247
+        private const val TRIGRAM_MAGIC = 0x4E525447
+        private const val TRIGRAM_WEIGHT = 0.5
+        private const val MIN_CONTEXT = 4
+
+        private fun key(prev2: Int, prev: Int) = (prev2.toLong() shl 32) or prev.toLong()
+
+        private fun readRow(input: DataInputStream): Row {
+            val total = input.readInt()
+            val n = input.readInt()
+            val next = IntArray(n)
+            val counts = IntArray(n)
+            var kept = 0.0
+            for (i in 0 until n) {
+                next[i] = input.readInt()
+                counts[i] = input.readUnsignedShort()
+                kept += counts[i] - DISCOUNT
+            }
+            return Row(next, counts, total, ((total - kept) / total).coerceIn(0.01, 1.0))
+        }
 
         fun load(lexicon: Lexicon): LanguageModel {
             val rows = arrayOfNulls<Row>(lexicon.size)
@@ -106,20 +138,19 @@ internal class LanguageModel private constructor(
                 require(input.readInt() == MAGIC) { "bigrams.bin is not a bigram file" }
                 repeat(input.readInt()) {
                     val prev = input.readInt()
-                    val total = input.readInt()
-                    val n = input.readInt()
-                    val next = IntArray(n)
-                    val counts = IntArray(n)
-                    var kept = 0.0
-                    for (i in 0 until n) {
-                        next[i] = input.readInt()
-                        counts[i] = input.readUnsignedShort()
-                        kept += counts[i] - DISCOUNT
-                    }
-                    rows[prev] = Row(next, counts, total, ((total - kept) / total).coerceIn(0.01, 1.0))
+                    rows[prev] = readRow(input)
                 }
             }
-            return LanguageModel(lexicon, rows)
+            val triples = HashMap<Long, Row>(1 shl 17)
+            DataInputStream(resource("trigrams.bin").buffered()).use { input ->
+                require(input.readInt() == TRIGRAM_MAGIC) { "trigrams.bin is not a trigram file" }
+                repeat(input.readInt()) {
+                    val prev2 = input.readInt()
+                    val prev = input.readInt()
+                    triples[key(prev2, prev)] = readRow(input)
+                }
+            }
+            return LanguageModel(lexicon, rows, triples)
         }
     }
 }

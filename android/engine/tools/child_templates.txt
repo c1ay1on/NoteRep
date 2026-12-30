@@ -3,9 +3,12 @@
 # count<TAB>phrase
 slot det     my his her your our
 slot family  mum mom dad mummy daddy brother sister grandma grandpa uncle aunt cousin friend teacher
+slot place   park shop beach zoo library market pool playground garden farm
+slot motion  go goes going went ran walked
+slot tech    phone computer tablet tv
 slot pet     dog cat puppy kitten rabbit hamster parrot
 slot thing   bike ball bag book toy house room birthday school homework lunch family class
-12	{det} {family}
+50	{det} {family}
 4	{det} {pet}
 4	{det} {thing}
 3	{family} and i
@@ -16,3 +19,8 @@ slot thing   bike ball bag book toy house room birthday school homework lunch fa
 10	a lot of
 8	best friend
 8	best friends
+40	to the {place}
+12	{motion} to the {place}
+6	at the {place}
+10	the {tech}
+4	{det} {tech}
