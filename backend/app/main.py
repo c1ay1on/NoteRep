@@ -1,10 +1,13 @@
 """Application factory. Run with: uvicorn app.main:app"""
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -14,6 +17,9 @@ from .db import Base, make_engine
 from .middleware import BodyLimitMiddleware
 from .ratelimit import RateLimiter
 from .routers import accounts, intent, works
+
+
+logger = logging.getLogger("noterep")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -45,6 +51,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(dashboard.LoginNeeded)
     def login_needed(_request, _error):
         return RedirectResponse("/teacher", status_code=303)
+
+    @app.exception_handler(RequestValidationError)
+    def invalid_request(_request, error: RequestValidationError):
+        # The default reply echoes the input, which may be a child's writing.
+        problems = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in error.errors()]
+        return JSONResponse({"detail": problems}, 422)
+
+    @app.exception_handler(SQLAlchemyError)
+    def database_error(_request, error: SQLAlchemyError):
+        # Database messages can quote stored text, so log only the error type.
+        logger.error("database error: %s", type(getattr(error, "orig", None) or error).__name__)
+        return JSONResponse({"detail": "Database error"}, 500)
 
     app.add_middleware(
         SessionMiddleware,

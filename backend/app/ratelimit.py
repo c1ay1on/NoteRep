@@ -19,15 +19,11 @@ class RateLimiter:
         now = self._clock()
         self._hits = {k: (w, t) for k, (w, t) in self._hits.items() if t and t[-1] > now - w}
 
-    def blocked(self, key: str, limit: int, window: float) -> bool:
+    def refund(self, key: str) -> None:
+        """Take back the latest hit, for attempts that turn out to be fine."""
         with self._lock:
-            return len(self._recent(key, window)) >= limit
-
-    def add(self, key: str, window: float) -> None:
-        with self._lock:
-            if len(self._hits) >= self.MAX_KEYS:
-                self._prune()
-            self._hits[key] = (window, self._recent(key, window) + [self._clock()])
+            if key in self._hits and self._hits[key][1]:
+                self._hits[key][1].pop()
 
     def allow(self, key: str, limit: int, window: float = 60.0) -> bool:
         """Count one hit and say whether it is within the limit."""

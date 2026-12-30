@@ -14,6 +14,9 @@ class BodyLimitMiddleware:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        if "\x00" in scope["path"] or b"%00" in scope["query_string"]:
+            response = JSONResponse({"detail": "Bad request"}, 400)
+            return await response(scope, receive, send)
         limit = self.upload_limit if scope["path"].rstrip("/") == "/api/works" else MB
         length = dict(scope["headers"]).get(b"content-length", b"0")
         if length.isdigit() and int(length) > limit:

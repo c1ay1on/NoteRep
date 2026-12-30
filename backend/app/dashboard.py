@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import schemas
+from .clean import is_clean
 from .deps import client_ip, get_db, limit_joins
 from .models import Child, Comment, SchoolClass, Teacher, Work, as_utc
 from .routers.works import comments_for, pdf_response, works_of
@@ -121,15 +122,17 @@ def login(request: Request, class_code: str = Form(""), pin: str = Form(""), db:
     code = normalize_code(class_code)[:12]
     limiter = request.app.state.limiter
     keys = {f"pin:{code}:{client_ip(request)}": LOGIN_LIMIT_PER_IP, f"pin:{code}": LOGIN_LIMIT_PER_CLASS}
-    if any(limiter.blocked(key, limit, LOGIN_WINDOW) for key, limit in keys.items()):
+    # Count the attempt first; a successful login is refunded below.
+    if not all(limiter.allow(key, limit, LOGIN_WINDOW) for key, limit in keys.items()):
         return render(request, "home.html", 429, login_error="Too many tries. Wait 15 minutes.")
     teacher = db.scalar(
         select(Teacher).join(SchoolClass, SchoolClass.teacher_id == Teacher.id).where(SchoolClass.code == code)
     )
+    db.commit()  # don't hold a connection while hashing
     if teacher is None or not verify_pin(pin[:8], teacher.pin_hash):
-        for key in keys:
-            limiter.add(key, LOGIN_WINDOW)
         return render(request, "home.html", 401, login_error="Class code or PIN is wrong.")
+    for key in keys:
+        limiter.refund(key)
     sign_in(request, teacher)
     return see_other("/teacher/class")
 
@@ -200,8 +203,8 @@ def add_comment(
 ):
     work = own_work(db, teacher, work_id)
     text = text.replace("\r\n", "\n").strip()
-    if len(text) > 500:
-        raise HTTPException(422, "Comments can be up to 500 characters")
+    if len(text) > 500 or not is_clean(text):
+        raise HTTPException(422, "Comments can be up to 500 characters of plain text")
     if text:
         db.add(Comment(work_id=work.id, teacher_id=teacher.id, body=text))
         db.commit()

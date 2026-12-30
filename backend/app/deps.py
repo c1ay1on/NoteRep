@@ -51,6 +51,8 @@ def get_principal(
     for role, model in (("child", Child), ("parent", Parent), ("teacher", Teacher)):
         user = db.scalar(select(model).where(model.token == credentials.credentials))
         if user is not None:
+            # Release the connection now: uploads and Groq calls can take many seconds.
+            db.commit()
             return Principal(role, user)
     raise unauthorized()
 

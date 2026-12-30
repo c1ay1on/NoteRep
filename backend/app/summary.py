@@ -1,20 +1,25 @@
 """PatternSummary and WorkMeta handling for uploaded works."""
 import json
 from datetime import datetime, timedelta, timezone
+from typing import Annotated
 
 from fastapi import HTTPException
-from pydantic import AliasChoices, BaseModel, Field, NonNegativeInt, ValidationError
+from pydantic import AliasChoices, BaseModel, Field, ValidationError
 
+from .clean import is_clean
 from .models import utcnow
 from .refine_schemas import EditType
 
 
+Count = Annotated[int, Field(ge=0, le=1_000_000)]  # fits a Kotlin Int
+
+
 class PatternSummary(BaseModel):
-    counts: dict[EditType, NonNegativeInt] = Field(default_factory=dict)
+    counts: dict[EditType, Count] = Field(default_factory=dict)
     low_confidence_words: list[str] = Field(
         default_factory=list, validation_alias=AliasChoices("low_confidence_words", "lowConfidenceWords")
     )
-    word_count: NonNegativeInt = Field(0, validation_alias=AliasChoices("word_count", "wordCount"))
+    word_count: Count = Field(0, validation_alias=AliasChoices("word_count", "wordCount"))
 
 
 def parse_object(name: str, text: str) -> dict:
@@ -24,6 +29,8 @@ def parse_object(name: str, text: str) -> dict:
         value = None
     if not isinstance(value, dict):
         raise HTTPException(422, f"{name} must be a JSON object")
+    if not is_clean(value):
+        raise HTTPException(422, f"{name} contains characters or numbers that cannot be stored")
     return value
 
 

@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from pydantic import ValidationError
 
+from ..clean import is_clean
 from ..deps import require
 from ..models import Child
 from ..refine import refine
@@ -16,6 +17,8 @@ async def refine_intent(
     body: dict = Body(...),
     child: Child = Depends(require("child")),
 ):
+    if not is_clean(body):
+        raise HTTPException(422, "Body contains characters or numbers that cannot be stored")
     raw_input, raw_rule = body.get("engine_input"), body.get("rule_correction")
     try:
         engine_input = EngineInput.model_validate(raw_input)

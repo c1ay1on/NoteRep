@@ -27,7 +27,8 @@ def unique_code(db: Session, column: InstrumentedAttribute) -> str:
 
 
 def normalize_code(code: str) -> str:
-    return code.replace(" ", "").replace("-", "").upper()
+    """Upper-case and drop spaces, hyphens and anything else a code can't contain."""
+    return "".join(c for c in code.upper() if c.isascii() and c.isalnum())
 
 
 def hash_pin(pin: str) -> str:
