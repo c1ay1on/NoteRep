@@ -139,7 +139,7 @@ internal class Decoder(
             .mapValues { (_, list) -> exp(-(list.minOf { it.score } - min) / TEMPERATURE) }
         val total = byKey.values.sum()
         val byOutput = HashMap<String, Double>()
-        byKey.forEach { (key, p) -> byOutput.merge(key.first, p / total, Double::plus) }
+        byKey.forEach { (key, p) -> byOutput[key.first] = (byOutput[key.first] ?: 0.0) + p / total }
         val inserted = byKey.filterKeys { it.second && it.first == edge.output }.values.sum() / total
         val alternatives = byOutput.entries.filter { it.key != edge.output && ' ' !in it.key && it.value > 0.002 }
             .sortedByDescending { it.value }.take(3).map { it.key }

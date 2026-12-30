@@ -15,3 +15,6 @@ dependencies {
 application {
     mainClass.set("com.NoteRep.engine.CliKt")
 }
+
+// Show the accuracy lines the tests print.
+tasks.test { testLogging { showStandardStreams = true } }

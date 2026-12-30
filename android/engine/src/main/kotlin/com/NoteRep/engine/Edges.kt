@@ -178,11 +178,11 @@ internal class EdgeBuilder(
         parts.forEachIndexed { k, unit ->
             lattice.readings[unit to unit + 1].orEmpty().filter { it.words.size == 1 }.forEach { r ->
                 val variant = lower.toMutableList().also { it[k] = r.words[0].lowercase() }.joinToString("")
-                spellings.putIfAbsent(variant, r.rank)
+                spellings.getOrPut(variant) { r.rank }
             }
         }
         lattice.readings[start to end].orEmpty().filter { it.words.size == 1 }.forEach { r ->
-            spellings.putIfAbsent(r.words[0].lowercase(), r.rank)
+            spellings.getOrPut(r.words[0].lowercase()) { r.rank }
         }
 
         for ((spelling, rank) in spellings) {

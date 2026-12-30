@@ -38,6 +38,14 @@ class RuleIntentEngineTest {
         assertEquals(emptyList(), controls.filter { !it.exact }.map { it.correction.correctedText })
     }
 
+    /**
+     * Sentences written by someone who had not seen the engine. Reported, not asserted: they exist to show how
+     * well it does on text it was not tuned for. Please do not tune against them.
+     */
+    @Test fun reportUnseenSentences() {
+        println(Cases.report("heldout.json", Cases.run(engine, Cases.load("heldout.json"))))
+    }
+
     @Test fun cleanSentencesAreLeftAlone() {
         val lines = javaClass.getResource("/clean.txt")!!.readText().lines().filter { it.isNotBlank() }
         val changed = lines.map { it to correct(it).correctedText }.filter { (before, after) -> before != after }

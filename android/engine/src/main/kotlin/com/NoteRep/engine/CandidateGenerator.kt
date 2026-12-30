@@ -14,7 +14,7 @@ internal data class Candidate(
     val penalty: Double = 0.0,
     val mirrorOnly: Boolean = false,
 ) {
-    fun total(reversalSeen: Boolean) = cost + if (reversalSeen && mirrorOnly) penalty * 0.1 else penalty
+    fun total(reversalSeen: Boolean) = cost + if (reversalSeen && mirrorOnly) penalty * 0.25 else penalty
 }
 
 internal class CandidateGenerator(private val lexicon: Lexicon) {
