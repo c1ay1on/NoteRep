@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.NoteRep.net.RemoteWork
+import com.NoteRep.ui.components.FriendlyLoading
 import com.NoteRep.ui.AppViewModel
 import com.NoteRep.ui.Screen
 import com.NoteRep.ui.components.BigButton
@@ -41,7 +41,7 @@ private const val OFFLINE = "I couldn't reach NoteRep online. Check your interne
 fun ParentJoinScreen(vm: AppViewModel) {
     var code by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     ScreenColumn("For parents", onBack = vm::back) {
@@ -82,7 +82,7 @@ fun ParentJoinScreen(vm: AppViewModel) {
 @Composable
 fun ParentListScreen(vm: AppViewModel, childName: String) {
     var works by remember { mutableStateOf<List<RemoteWork>?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -116,7 +116,7 @@ fun ParentListScreen(vm: AppViewModel, childName: String) {
         error?.let { OfflineBanner(it) }
         val list = works
         when {
-            list == null && error == null -> CircularProgressIndicator()
+            list == null && error == null -> FriendlyLoading("Getting $childName's pages…")
             list != null && list.isEmpty() -> EmptyState("No pages yet", "When $childName finishes a page, it shows up here.")
         }
         list?.forEach { work ->

@@ -1,5 +1,6 @@
 package com.NoteRep.ui.screens
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.NoteRep.logic.PadMetrics
 import com.NoteRep.ui.AppViewModel
+import com.NoteRep.ui.components.ErrorNote
 import com.NoteRep.ui.components.BigButton
 import com.NoteRep.ui.components.InkPad
 import com.NoteRep.ui.components.ruledPage
@@ -47,7 +49,7 @@ fun PadScreen(vm: AppViewModel) {
             BigButton("Done", vm::done, enabled = vm.busy == null)
         }
         vm.message?.let {
-            Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error)
+            Box(Modifier.padding(horizontal = 16.dp)) { ErrorNote(it) }
         }
         InkPad(
             strokes = vm.strokes,

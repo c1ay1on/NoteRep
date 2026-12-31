@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,6 +27,7 @@ import com.NoteRep.data.Settings
 import com.NoteRep.ui.AppViewModel
 import com.NoteRep.ui.CalibrationViewModel
 import com.NoteRep.ui.Screen
+import com.NoteRep.ui.components.ErrorNote
 import com.NoteRep.ui.components.BigButton
 import com.NoteRep.ui.components.ScreenColumn
 import kotlinx.coroutines.launch
@@ -37,9 +39,9 @@ private const val PRIVACY = "Your writing and your letters are stored on this ph
 
 @Composable
 fun SettingsScreen(vm: AppViewModel, settings: Settings, calibration: CalibrationViewModel = viewModel()) {
-    var confirmDelete by remember { mutableStateOf(false) }
-    var confirmRedo by remember { mutableStateOf(false) }
-    var showLicence by remember { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var confirmRedo by rememberSaveable { mutableStateOf(false) }
+    var showLicence by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -57,7 +59,7 @@ fun SettingsScreen(vm: AppViewModel, settings: Settings, calibration: Calibratio
         Text("Privacy", style = MaterialTheme.typography.titleLarge)
         Text(PRIVACY)
         TextButton({ showLicence = true }, Modifier.heightIn(min = 56.dp)) { Text("Font licence (Lexend)") }
-        vm.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        vm.message?.let { ErrorNote(it) }
         BigButton("Delete all my data", { confirmDelete = true }, Modifier.fillMaxWidth(), outlined = true)
     }
 

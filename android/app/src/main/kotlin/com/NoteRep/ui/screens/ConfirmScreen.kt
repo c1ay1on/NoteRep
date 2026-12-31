@@ -46,6 +46,7 @@ import com.NoteRep.logic.ConfirmWord
 import com.NoteRep.logic.TextJoiner
 import com.NoteRep.model.Stroke
 import com.NoteRep.ui.AppViewModel
+import com.NoteRep.ui.components.ErrorNote
 import com.NoteRep.ui.components.BigButton
 import com.NoteRep.ui.components.InkPad
 import com.NoteRep.ui.components.ScreenColumn
@@ -76,7 +77,7 @@ fun ConfirmScreen(vm: AppViewModel) {
                 }
             }
         }
-        vm.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        vm.message?.let { ErrorNote(it) }
         BigButton("Read it to me", { vm.container.speaker.readAlong(joined.text) }, Modifier.fillMaxWidth(), outlined = true)
         BigButton("Yes, that's it!", vm::confirm, Modifier.fillMaxWidth(), enabled = vm.busy == null)
     }
@@ -156,7 +157,7 @@ private fun WordChip(word: ConfirmWord, highlighted: Boolean, onOpen: () -> Unit
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WordDialog(vm: AppViewModel, index: Int, word: ConfirmWord, onClose: () -> Unit) {
-    var rewriting by remember { mutableStateOf(false) }
+    var rewriting by rememberSaveable { mutableStateOf(false) }
     var ink by remember { mutableStateOf(emptyList<Stroke>()) }
     var size by remember { mutableStateOf(300f to 160f) }
     var readings by remember { mutableStateOf(emptyList<String>()) }
@@ -183,7 +184,7 @@ private fun WordDialog(vm: AppViewModel, index: Int, word: ConfirmWord, onClose:
                         background = { ruledPage(0f) },
                     )
                     BigButton("Rub out", { ink = emptyList() }, Modifier.fillMaxWidth(), outlined = true)
-                    vm.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    vm.message?.let { ErrorNote(it) }
                     BigButton(
                         "Read my word",
                         { vm.rewrite(index, ink, size.first, size.second) { readings = it } },

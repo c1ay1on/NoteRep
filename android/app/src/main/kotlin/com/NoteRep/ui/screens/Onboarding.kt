@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import com.NoteRep.ui.AppViewModel
 import com.NoteRep.ui.Screen
 import com.NoteRep.ui.components.BigButton
 import com.NoteRep.ui.components.ErrorNote
+import com.NoteRep.ui.components.OfflineBanner
 import com.NoteRep.ui.components.Mascot
 import com.NoteRep.ui.components.ScreenColumn
 import com.NoteRep.ui.openLink
@@ -81,7 +83,9 @@ fun ProfileScreen(vm: AppViewModel) {
 
 @Composable
 fun HomeScreen(vm: AppViewModel, childName: String) {
+    val online by vm.online.collectAsState()
     ScreenColumn("Hello, $childName!") {
+        if (!online) OfflineBanner()
         Mascot()
         BigButton("Write something", { vm.go(Screen.Pad) }, Modifier.fillMaxWidth())
         BigButton("My work", { vm.go(Screen.Library) }, Modifier.fillMaxWidth(), outlined = true)

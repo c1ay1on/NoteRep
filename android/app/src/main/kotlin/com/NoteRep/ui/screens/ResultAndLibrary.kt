@@ -9,7 +9,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,11 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.NoteRep.data.SyncState
 import com.NoteRep.data.WorkEntity
 import com.NoteRep.net.RemoteComment
+import com.NoteRep.ui.components.FriendlyLoading
 import com.NoteRep.ui.components.EmptyState
 import com.NoteRep.ui.components.OfflineBanner
 import com.NoteRep.ui.components.TeacherNote
@@ -65,7 +66,7 @@ fun LibraryScreen(vm: AppViewModel) {
         }
         val list = works
         when {
-            list == null -> CircularProgressIndicator()
+            list == null -> FriendlyLoading("Finding your pages…")
             list.isEmpty() -> EmptyState("Nothing here yet", "Write your first page and it will live here.")
             else -> list.forEach { work -> WorkCard(work, work.remoteId?.let { vm.comments[it] }.orEmpty()) }
         }
@@ -83,7 +84,7 @@ private fun WorkCard(work: WorkEntity, comments: List<RemoteComment>) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(work.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(icon, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { contentDescription = status })
+                Text(icon, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.clearAndSetSemantics { }) // the status line below already says it
             }
             Text("${work.dateIso} · $status", style = MaterialTheme.typography.bodySmall)
             PdfRow("My page", File(work.cleanPath))
