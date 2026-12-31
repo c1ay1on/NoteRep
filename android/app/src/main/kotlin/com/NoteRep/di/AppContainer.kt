@@ -50,6 +50,9 @@ class AppContainer(private val context: Context) {
 
     suspend fun prepareRecognizer() = handwriting.prepare()
 
+    /** Loads the engine's word lists off the main thread, before the child presses Done. */
+    suspend fun warmUpEngine() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { ruleEngine.warmUp() }
+
     /** Deletes everything on this phone. Returns false when pages shared online could not be removed too. */
     suspend fun deleteAllData(): Boolean {
         speaker.stop()

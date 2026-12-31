@@ -86,6 +86,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 },
             )
         }
+        viewModelScope.launch { container.warmUpEngine() }
         // Fetch the handwriting model early, while the phone is probably online.
         viewModelScope.launch {
             try {

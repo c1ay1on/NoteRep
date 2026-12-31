@@ -79,8 +79,9 @@ class WorkRepository(
         File(context.cacheDir, "downloads").deleteRecursively()
     }
 
-    private suspend fun write(file: File, render: (OutputStream) -> Unit) = withContext(Dispatchers.IO) {
-        file.outputStream().use(render)
+    // Drawing the PDF is CPU work, so it stays on Dispatchers.Default; the small file write rides along.
+    private fun write(file: File, render: (OutputStream) -> Unit) {
+        file.outputStream().buffered().use(render)
     }
 
     private fun encodeStrokes(strokes: List<Stroke>) = Json.encodeToString(ListSerializer(Stroke.serializer()), strokes)
