@@ -25,7 +25,11 @@ dependencies {
     api(project(":core-model"))
     implementation(project(":layout"))
     testImplementation(libs.junit)
+    testImplementation(project(":engine"))
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
 }
+
+// Show the timing line from PipelineTimingTest.
+tasks.withType<Test>().configureEach { testLogging { showStandardStreams = true } }
