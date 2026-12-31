@@ -2,7 +2,8 @@
 <resources>
     <color name="cream">#FFF8E7</color>
     <style name="Theme.NoteRep" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/cream</item>
+        <!-- The splash drawable doubles as the start-up screen; Compose draws over it once ready. -->
+        <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:statusBarColor">@color/cream</item>
         <item name="android:navigationBarColor">@color/cream</item>
         <item name="android:windowLightStatusBar">true</item>
