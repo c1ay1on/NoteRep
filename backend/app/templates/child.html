@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ child.first_name }}{% endblock %}
+{% block main %}
+<p><a href="/teacher/class">← {{ school_class.name }}</a></p>
+<h1>{{ child.first_name }} <span class="muted">age {{ child.age }}</span></h1>
+
+{% if trend.series %}
+<section class="card">
+  <h2>Changes per week</h2>
+  <p class="muted">Counts of each kind of change made to the writing. These are observations, not a diagnosis.</p>
+  <div class="charts">
+    {% for series in trend.series %}
+    <figure>
+      <figcaption>{{ series.label }}</figcaption>
+      <div class="plot"><canvas data-series="{{ loop.index0 }}" role="img" aria-label="{{ series.label }} per week"></canvas></div>
+    </figure>
+    {% endfor %}
+  </div>
+  <details>
+    <summary>Show as a table</summary>
+    <div class="scroll">
+      <table>
+        <tr><th>Week of</th><th>Works</th>{% for series in trend.series %}<th>{{ series.label }}</th>{% endfor %}</tr>
+        {% for week in trend.weeks %}
+        {% set i = loop.index0 %}
+        <tr><td>{{ week }}</td><td>{{ trend.works[i] }}</td>{% for series in trend.series %}<td>{{ "–" if series.counts[i] is none else series.counts[i] }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </table>
+    </div>
+  </details>
+  <script type="application/json" id="trend">{{ trend | tojson }}</script>
+</section>
+{% endif %}
+
+<h2>Works</h2>
+{% for work in works %}
+<section class="card" id="work-{{ work.id }}">
+  <h3>{{ work.title }}</h3>
+  <p class="muted">{{ work.created_at.day }} {{ work.created_at.strftime("%b %Y") }} · {{ work.summary.get("word_count", 0) }} words</p>
+  <p class="buttons">
+    {% for kind, label in [("clean", "Clean Page"), ("transcript_child", "Child Transcript"), ("transcript_adult", "Adult Transcript")] %}
+    <a class="button" href="/teacher/works/{{ work.id }}/pdf/{{ kind }}" target="_blank" rel="noopener">{{ label }}</a>
+    {% endfor %}
+  </p>
+  {% for comment in comments[work.id] %}
+  <p class="comment">{{ comment.text }} <span class="muted">{{ comment.teacher_name }}</span></p>
+  {% endfor %}
+  <form method="post" action="/teacher/works/{{ work.id }}/comments" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="text" required maxlength="500" placeholder="Add a short comment" aria-label="Comment on {{ work.title }}">
+    <button>Add</button>
+  </form>
+</section>
+{% else %}
+<p class="muted">No works yet.</p>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+{% if trend.series %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" defer></script>
+{% endif %}
+{% endblock %}

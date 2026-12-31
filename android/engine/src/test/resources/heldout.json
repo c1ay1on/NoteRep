@@ -1,0 +1,424 @@
+[
+ {
+  "id": "h01",
+  "lines": [
+   [
+    "My bog likes to run in the park."
+   ]
+  ],
+  "expected": "My dog likes to run in the park.",
+  "control": false
+ },
+ {
+  "id": "h02",
+  "lines": [
+   [
+    "my frend has a new dike"
+   ]
+  ],
+  "expected": "my friend has a new bike",
+  "control": false
+ },
+ {
+  "id": "h03",
+  "lines": [
+   [
+    "We went to scool on the dus."
+   ]
+  ],
+  "expected": "We went to school on the bus.",
+  "control": false
+ },
+ {
+  "id": "h04",
+  "lines": [
+   [
+    "I was at home when Dad saw it."
+   ]
+  ],
+  "expected": "I was at home when Dad saw it.",
+  "control": true
+ },
+ {
+  "id": "h05",
+  "lines": [
+   [
+    "I saw a big elefant at the zoo."
+   ]
+  ],
+  "expected": "I saw a big elephant at the zoo.",
+  "control": false
+ },
+ {
+  "id": "h06",
+  "lines": [
+   [
+    "She was playingwith her little sister."
+   ]
+  ],
+  "expected": "She was playing with her little sister.",
+  "control": false
+ },
+ {
+  "id": "h07",
+  "lines": [
+   [
+    "Our teacher gave us home work today"
+   ]
+  ],
+  "expected": "Our teacher gave us homework today",
+  "control": false
+ },
+ {
+  "id": "h08",
+  "lines": [
+   [
+    "No, the dog is not on my bed."
+   ]
+  ],
+  "expected": "No, the dog is not on my bed.",
+  "control": true
+ },
+ {
+  "id": "h09",
+  "lines": [
+   [
+    "Can I go out side to paly?"
+   ]
+  ],
+  "expected": "Can I go outside to play?",
+  "control": false
+ },
+ {
+  "id": "h10",
+  "lines": [
+   [
+    "my mum mabe a yummy cake"
+   ]
+  ],
+  "expected": "my mum made a yummy cake",
+  "control": false
+ },
+ {
+  "id": "h11",
+  "lines": [
+   [
+    "Dad took us to the beech becos it was hot."
+   ]
+  ],
+  "expected": "Dad took us to the beach because it was hot.",
+  "control": false
+ },
+ {
+  "id": "h12",
+  "lines": [
+   [
+    "The puppy began to bark at the frog."
+   ]
+  ],
+  "expected": "The puppy began to bark at the frog.",
+  "control": true
+ },
+ {
+  "id": "h13",
+  "lines": [
+   [
+    "I hav a red kite and blue ball."
+   ]
+  ],
+  "expected": "I have a red kite and a blue ball.",
+  "control": false
+ },
+ {
+  "id": "h14",
+  "lines": [
+   [
+    "We plAyed footbal after lunch."
+   ]
+  ],
+  "expected": "We played football after lunch.",
+  "control": false
+ },
+ {
+  "id": "h15",
+  "lines": [
+   [
+    "The qicture I drew is on the wall."
+   ]
+  ],
+  "expected": "The picture I drew is on the wall.",
+  "control": false
+ },
+ {
+  "id": "h16",
+  "lines": [
+   [
+    "We saw a green frog in the bog."
+   ]
+  ],
+  "expected": "We saw a green frog in the bog.",
+  "control": true
+ },
+ {
+  "id": "h17",
+  "lines": [
+   [
+    "Yesterday I wnet to the libary."
+   ]
+  ],
+  "expected": "Yesterday I went to the library.",
+  "control": false
+ },
+ {
+  "id": "h18",
+  "lines": [
+   [
+    "The cat is sleeping under bed."
+   ]
+  ],
+  "expected": "The cat is sleeping under the bed.",
+  "control": false
+ },
+ {
+  "id": "h19",
+  "lines": [
+   [
+    "I want to be a docter wen I grow up."
+   ]
+  ],
+  "expected": "I want to be a doctor when I grow up.",
+  "control": false
+ },
+ {
+  "id": "h20",
+  "lines": [
+   [
+    "Rohan had a bad cold on Monday."
+   ]
+  ],
+  "expected": "Rohan had a bad cold on Monday.",
+  "control": true
+ },
+ {
+  "id": "h21",
+  "lines": [
+   [
+    "He kiked the ball veryhard."
+   ]
+  ],
+  "expected": "He kicked the ball very hard.",
+  "control": false
+ },
+ {
+  "id": "h22",
+  "lines": [
+   [
+    "my grandma lives in a smal vilage"
+   ]
+  ],
+  "expected": "my grandma lives in a small village",
+  "control": false
+ },
+ {
+  "id": "h23",
+  "lines": [
+   [
+    "Priya and I shared our tifin at brake time."
+   ]
+  ],
+  "expected": "Priya and I shared our tiffin at break time.",
+  "control": false
+ },
+ {
+  "id": "h24",
+  "lines": [
+   [
+    "my dad and I play chess"
+   ]
+  ],
+  "expected": "my dad and I play chess",
+  "control": true
+ },
+ {
+  "id": "h25",
+  "lines": [
+   [
+    "The clog can jumb very high.",
+    "The dog can jumb very high."
+   ]
+  ],
+  "expected": "The dog can jump very high.",
+  "control": false
+ },
+ {
+  "id": "h26",
+  "lines": [
+   [
+    "I 1ike my new shoos.",
+    "I like my new shoos."
+   ]
+  ],
+  "expected": "I like my new shoes.",
+  "control": false
+ },
+ {
+  "id": "h27",
+  "lines": [
+   [
+    "We bought a rnango form the market.",
+    "We bought a mango form the market."
+   ]
+  ],
+  "expected": "We bought a mango from the market.",
+  "control": false
+ },
+ {
+  "id": "h28",
+  "lines": [
+   [
+    "Is it my turn on the swing now?"
+   ]
+  ],
+  "expected": "Is it my turn on the swing now?",
+  "control": true
+ },
+ {
+  "id": "h29",
+  "lines": [
+   [
+    "My brofher is vey funny.",
+    "My brother is vey funny."
+   ]
+  ],
+  "expected": "My brother is very funny.",
+  "control": false
+ },
+ {
+  "id": "h30",
+  "lines": [
+   [
+    "Tne sun is shinning today.",
+    "The sun is shinning today."
+   ]
+  ],
+  "expected": "The sun is shining today.",
+  "control": false
+ },
+ {
+  "id": "h31",
+  "lines": [
+   [
+    "our class wemt to the musuem",
+    "our class went to the musuem",
+    "our class want to the musuem"
+   ]
+  ],
+  "expected": "our class went to the museum",
+  "control": false
+ },
+ {
+  "id": "h32",
+  "lines": [
+   [
+    "Meera was sad because her balloon popped."
+   ]
+  ],
+  "expected": "Meera was sad because her balloon popped.",
+  "control": true
+ },
+ {
+  "id": "h33",
+  "lines": [
+   [
+    "I fed rny rabit some carots.",
+    "I fed my rabit some carots.",
+    "I fed my rabbit some carots."
+   ]
+  ],
+  "expected": "I fed my rabbit some carrots.",
+  "control": false
+ },
+ {
+  "id": "h34",
+  "lines": [
+   [
+    "She cam paint a prety flower.",
+    "She can paint a prety flower."
+   ]
+  ],
+  "expected": "She can paint a pretty flower.",
+  "control": false
+ },
+ {
+  "id": "h35",
+  "lines": [
+   [
+    "I helped my father wash the"
+   ],
+   [
+    "car on sunbay."
+   ]
+  ],
+  "expected": "I helped my father wash the car on Sunday.",
+  "control": false
+ },
+ {
+  "id": "h36",
+  "lines": [
+   [
+    "She put the pen and book in her bag."
+   ]
+  ],
+  "expected": "She put the pen and book in her bag.",
+  "control": true
+ },
+ {
+  "id": "h37",
+  "lines": [
+   [
+    "My sister and I made a sand cas"
+   ],
+   [
+    "tle."
+   ]
+  ],
+  "expected": "My sister and I made a sand castle.",
+  "control": false
+ },
+ {
+  "id": "h38",
+  "lines": [
+   [
+    "We will cele"
+   ],
+   [
+    "brate Diwali with our cuzins."
+   ]
+  ],
+  "expected": "We will celebrate Diwali with our cousins.",
+  "control": false
+ },
+ {
+  "id": "h39",
+  "lines": [
+   [
+    "the teacher sed we can draw an anim"
+   ],
+   [
+    "al today"
+   ]
+  ],
+  "expected": "the teacher said we can draw an animal today",
+  "control": false
+ },
+ {
+  "id": "h40",
+  "lines": [
+   [
+    "There was no milk, so we had juice."
+   ]
+  ],
+  "expected": "There was no milk, so we had juice.",
+  "control": true
+ }
+]

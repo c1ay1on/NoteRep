@@ -1,0 +1,797 @@
+[
+ {
+  "id": "c01",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "I wud ask my Dad to get pen and mak a card"
+   ]
+  ],
+  "expected": "I would ask my Dad to get a pen and make a card"
+ },
+ {
+  "id": "c02",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "when I was playingon my birthday"
+   ]
+  ],
+  "expected": "when I was playing on my birthday"
+ },
+ {
+  "id": "c03",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "it was not big enoph"
+   ]
+  ],
+  "expected": "it was not big enough"
+ },
+ {
+  "id": "c04",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "a tor nado struck"
+   ]
+  ],
+  "expected": "a tornado struck"
+ },
+ {
+  "id": "c05",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "my big brothe"
+   ],
+   [
+    "r"
+   ]
+  ],
+  "expected": "my big brother"
+ },
+ {
+  "id": "c06",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "I started to parnick"
+   ]
+  ],
+  "expected": "I started to panic"
+ },
+ {
+  "id": "c07",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "the bog ran to the bark"
+   ]
+  ],
+  "expected": "the dog ran to the park"
+ },
+ {
+  "id": "c08",
+  "category": "contract",
+  "control": false,
+  "lines": [
+   [
+    "I saw a qig"
+   ]
+  ],
+  "expected": "I saw a pig"
+ },
+ {
+  "id": "c09",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "my bad has a reb bike"
+   ]
+  ],
+  "expected": "my dad has a red bike"
+ },
+ {
+  "id": "c10",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "the daby is in the bed"
+   ]
+  ],
+  "expected": "the baby is in the bed"
+ },
+ {
+  "id": "c11",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "we went to the qond"
+   ]
+  ],
+  "expected": "we went to the pond"
+ },
+ {
+  "id": "c12",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "I like my new dook"
+   ]
+  ],
+  "expected": "I like my new book"
+ },
+ {
+  "id": "c13",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "she saw very happy"
+   ]
+  ],
+  "expected": "she was very happy"
+ },
+ {
+  "id": "c14",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "the cat sat no the mat"
+   ]
+  ],
+  "expected": "the cat sat on the mat"
+ },
+ {
+  "id": "c15",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "we can swiw in the pool"
+   ]
+  ],
+  "expected": "we can swim in the pool"
+ },
+ {
+  "id": "c16",
+  "category": "reversal",
+  "control": false,
+  "lines": [
+   [
+    "he qut the milk in the cup"
+   ]
+  ],
+  "expected": "he put the milk in the cup"
+ },
+ {
+  "id": "c17",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "I went becos it was fun"
+   ]
+  ],
+  "expected": "I went because it was fun"
+ },
+ {
+  "id": "c18",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "she sed hello on the fone"
+   ]
+  ],
+  "expected": "she said hello on the phone"
+ },
+ {
+  "id": "c19",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "my frend is at skool"
+   ]
+  ],
+  "expected": "my friend is at school"
+ },
+ {
+  "id": "c20",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "he was laffing at me"
+   ]
+  ],
+  "expected": "he was laughing at me"
+ },
+ {
+  "id": "c21",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "the nite was very dark"
+   ]
+  ],
+  "expected": "the night was very dark"
+ },
+ {
+  "id": "c22",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "thay are my best frends"
+   ]
+  ],
+  "expected": "they are my best friends"
+ },
+ {
+  "id": "c23",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "wot do you want"
+   ]
+  ],
+  "expected": "what do you want"
+ },
+ {
+  "id": "c24",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "I had enuf cake"
+   ]
+  ],
+  "expected": "I had enough cake"
+ },
+ {
+  "id": "c25",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "lots of peple came"
+   ]
+  ],
+  "expected": "lots of people came"
+ },
+ {
+  "id": "c26",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "we went to the stashun"
+   ]
+  ],
+  "expected": "we went to the station"
+ },
+ {
+  "id": "c27",
+  "category": "phonetic",
+  "control": false,
+  "lines": [
+   [
+    "the elefant is big"
+   ]
+  ],
+  "expected": "the elephant is big"
+ },
+ {
+  "id": "c28",
+  "category": "join",
+  "control": false,
+  "lines": [
+   [
+    "I did my home work"
+   ]
+  ],
+  "expected": "I did my homework"
+ },
+ {
+  "id": "c29",
+  "category": "join",
+  "control": false,
+  "lines": [
+   [
+    "the butter fly is pretty"
+   ]
+  ],
+  "expected": "the butterfly is pretty"
+ },
+ {
+  "id": "c30",
+  "category": "join",
+  "control": false,
+  "lines": [
+   [
+    "we saw an ele phant"
+   ]
+  ],
+  "expected": "we saw an elephant"
+ },
+ {
+  "id": "c31",
+  "category": "join",
+  "control": false,
+  "lines": [
+   [
+    "she is my grand"
+   ],
+   [
+    "mother"
+   ]
+  ],
+  "expected": "she is my grandmother"
+ },
+ {
+  "id": "c32",
+  "category": "join",
+  "control": false,
+  "lines": [
+   [
+    "we will play to gether"
+   ]
+  ],
+  "expected": "we will play together"
+ },
+ {
+  "id": "c33",
+  "category": "join",
+  "control": false,
+  "lines": [
+   [
+    "it was a beauti"
+   ],
+   [
+    "ful day"
+   ]
+  ],
+  "expected": "it was a beautiful day"
+ },
+ {
+  "id": "c34",
+  "category": "merged",
+  "control": false,
+  "lines": [
+   [
+    "I want togo home"
+   ]
+  ],
+  "expected": "I want to go home"
+ },
+ {
+  "id": "c35",
+  "category": "merged",
+  "control": false,
+  "lines": [
+   [
+    "we wentto the park"
+   ]
+  ],
+  "expected": "we went to the park"
+ },
+ {
+  "id": "c36",
+  "category": "merged",
+  "control": false,
+  "lines": [
+   [
+    "my dog is verybig"
+   ]
+  ],
+  "expected": "my dog is very big"
+ },
+ {
+  "id": "c37",
+  "category": "merged",
+  "control": false,
+  "lines": [
+   [
+    "she gave me alot of sweets"
+   ]
+  ],
+  "expected": "she gave me a lot of sweets"
+ },
+ {
+  "id": "c38",
+  "category": "merged",
+  "control": false,
+  "lines": [
+   [
+    "once upona time therewas a king"
+   ]
+  ],
+  "expected": "once upon a time there was a king"
+ },
+ {
+  "id": "c39",
+  "category": "missing",
+  "control": false,
+  "lines": [
+   [
+    "the litle girl ran home"
+   ]
+  ],
+  "expected": "the little girl ran home"
+ },
+ {
+  "id": "c40",
+  "category": "missing",
+  "control": false,
+  "lines": [
+   [
+    "I have a new freind"
+   ]
+  ],
+  "expected": "I have a new friend"
+ },
+ {
+  "id": "c41",
+  "category": "missing",
+  "control": false,
+  "lines": [
+   [
+    "my siser can jump high"
+   ]
+  ],
+  "expected": "my sister can jump high"
+ },
+ {
+  "id": "c42",
+  "category": "missing",
+  "control": false,
+  "lines": [
+   [
+    "we had brekfast early"
+   ]
+  ],
+  "expected": "we had breakfast early"
+ },
+ {
+  "id": "c43",
+  "category": "extra",
+  "control": false,
+  "lines": [
+   [
+    "the garden has manny flowers"
+   ]
+  ],
+  "expected": "the garden has many flowers"
+ },
+ {
+  "id": "c44",
+  "category": "extra",
+  "control": false,
+  "lines": [
+   [
+    "he is a verry good boy"
+   ]
+  ],
+  "expected": "he is a very good boy"
+ },
+ {
+  "id": "c45",
+  "category": "order",
+  "control": false,
+  "lines": [
+   [
+    "I want to paly with you"
+   ]
+  ],
+  "expected": "I want to play with you"
+ },
+ {
+  "id": "c46",
+  "category": "order",
+  "control": false,
+  "lines": [
+   [
+    "the boy siad goodbye"
+   ]
+  ],
+  "expected": "the boy said goodbye"
+ },
+ {
+  "id": "c47",
+  "category": "order",
+  "control": false,
+  "lines": [
+   [
+    "look at taht bird"
+   ]
+  ],
+  "expected": "look at that bird"
+ },
+ {
+  "id": "c48",
+  "category": "article",
+  "control": false,
+  "lines": [
+   [
+    "I want go to the park"
+   ]
+  ],
+  "expected": "I want to go to the park"
+ },
+ {
+  "id": "c49",
+  "category": "article",
+  "control": false,
+  "lines": [
+   [
+    "can I have biscuit"
+   ]
+  ],
+  "expected": "can I have a biscuit"
+ },
+ {
+  "id": "c50",
+  "category": "case",
+  "control": false,
+  "lines": [
+   [
+    "heLlo my name is Sam."
+   ]
+  ],
+  "expected": "Hello my name is Sam."
+ },
+ {
+  "id": "c51",
+  "category": "case",
+  "control": false,
+  "lines": [
+   [
+    "the sun is hot. i like it."
+   ]
+  ],
+  "expected": "The sun is hot. I like it."
+ },
+ {
+  "id": "c52",
+  "category": "case",
+  "control": false,
+  "lines": [
+   [
+    "my friend Priya and i play"
+   ]
+  ],
+  "expected": "my friend Priya and I play"
+ },
+ {
+  "id": "c53",
+  "category": "candidates",
+  "control": false,
+  "lines": [
+   [
+    "my cot likes fish",
+    "my cat likes fish"
+   ]
+  ],
+  "expected": "my cat likes fish"
+ },
+ {
+  "id": "c54",
+  "category": "candidates",
+  "control": false,
+  "lines": [
+   [
+    "I wud like sorne milk",
+    "I wud like some milk"
+   ]
+  ],
+  "expected": "I would like some milk"
+ },
+ {
+  "id": "c55",
+  "category": "candidates",
+  "control": false,
+  "lines": [
+   [
+    "we plaged footbal",
+    "we played footbal",
+    "we played football"
+   ]
+  ],
+  "expected": "we played football"
+ },
+ {
+  "id": "c56",
+  "category": "candidates",
+  "control": false,
+  "lines": [
+   [
+    "the dig red dus",
+    "the big reb bus"
+   ]
+  ],
+  "expected": "the big red bus"
+ },
+ {
+  "id": "c57",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "I saw a dog in the park"
+   ]
+  ],
+  "expected": "I saw a dog in the park"
+ },
+ {
+  "id": "c58",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "the dog began to bark at the man"
+   ]
+  ],
+  "expected": "the dog began to bark at the man"
+ },
+ {
+  "id": "c59",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "my dad was not at home"
+   ]
+  ],
+  "expected": "my dad was not at home"
+ },
+ {
+  "id": "c60",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "there is no milk in the cup"
+   ]
+  ],
+  "expected": "there is no milk in the cup"
+ },
+ {
+  "id": "c61",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "we sat on a log by the bog"
+   ]
+  ],
+  "expected": "we sat on a log by the bog"
+ },
+ {
+  "id": "c62",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "she was sad and he was glad"
+   ]
+  ],
+  "expected": "she was sad and he was glad"
+ },
+ {
+  "id": "c63",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "I can see the bark of the tree"
+   ]
+  ],
+  "expected": "I can see the bark of the tree"
+ },
+ {
+  "id": "c64",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "Mum and Dad took us to the beach"
+   ]
+  ],
+  "expected": "Mum and Dad took us to the beach"
+ },
+ {
+  "id": "c65",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "the frog can jump into the pond"
+   ]
+  ],
+  "expected": "the frog can jump into the pond"
+ },
+ {
+  "id": "c66",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "I put on my coat and hat"
+   ]
+  ],
+  "expected": "I put on my coat and hat"
+ },
+ {
+  "id": "c67",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "Aarav is my best friend"
+   ]
+  ],
+  "expected": "Aarav is my best friend"
+ },
+ {
+  "id": "c68",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "we ate a big pizza for dinner"
+   ]
+  ],
+  "expected": "we ate a big pizza for dinner"
+ },
+ {
+  "id": "c69",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "he has a pen and a pencil"
+   ]
+  ],
+  "expected": "he has a pen and a pencil"
+ },
+ {
+  "id": "c70",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "my birthday is in May."
+   ]
+  ],
+  "expected": "My birthday is in May."
+ },
+ {
+  "id": "c71",
+  "category": "control",
+  "control": true,
+  "lines": [
+   [
+    "The quick brown fox jumps over the lazy dog."
+   ]
+  ],
+  "expected": "The quick brown fox jumps over the lazy dog."
+ }
+]
